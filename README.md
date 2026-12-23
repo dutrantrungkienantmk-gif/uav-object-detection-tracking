@@ -1,55 +1,75 @@
 # UAV Video Object Detection & Tracking
 
-Dự án nghiên cứu và đánh giá bài toán **Phát hiện và Truy vết đa đối tượng trên video từ Drone/UAV (UAV Video Object Detection & Multi-Object Tracking)** trên bộ dữ liệu `VisDrone2019-VID`, hỗ trợ đầy đủ chỉ số phát hiện (`IoU`, `TP/FP/FN`, `Precision`, `Recall`, `F1`, `mAP@50`, `GT Object Cardinality`) và chuẩn bám vết giữ ID (`HOTA`, `MOTA`, `IDF1`, `IDSW`).
+Dự án xây dựng, chuẩn hóa dữ liệu và đánh giá hệ thống **Phát hiện và Truy vết đa đối tượng trên video từ Drone/UAV (UAV Video Object Detection & Multi-Object Tracking)**, hướng tới khả năng phát hiện chính xác đối tượng góc nhìn từ trên cao và duy trì nhất quán định danh ID (`#1 → #1`) xuyên suốt video bằng **Kalman Filter** và các thuật toán bám vết hiện đại (`BoT-SORT`, `ByteTrack`, `OC-SORT`).
 
-## Cấu trúc thư mục (tinh gọn, dễ tìm kiếm)
+> **Trạng thái hiện tại:** Đang ở giai đoạn **thiết lập dữ liệu & chuẩn hóa bộ nhãn** trên video UAV tùy chỉnh (`visdrone_custom.mp4`, `1920×1080`, `30 FPS`, `5,746` frame) — **chưa huấn luyện và chưa kiểm thử mô hình**.
+
+---
+
+## Bộ 6 nhãn chính đã thống nhất (`configs/visdrone_custom.yaml`)
+
+| Class ID | Tên nhãn | Đối tượng |
+| :-: | :--- | :--- |
+| `0` | `person` | Người đi bộ, ngư dân, tiểu thương (gộp đứng & ngồi) |
+| `1` | `boat` | Tàu cá, thuyền gỗ, thuyền vó (ôm gọn thân tàu) |
+| `2` | `motorbike` | Xe máy đang di chuyển & đỗ |
+| `3` | `bicycle` | Xe đạp |
+| `4` | `truck` | Xe tải thùng kín / xe đông lạnh |
+| `5` | `car` | Ô tô con / xe bán tải |
+| — | `other` / `ignore` | Xe chuyên dụng hiếm (xe lu, xe đẩy tay), đám đông quá xa `< 12×12 px` (loại khỏi 6 lớp đánh giá) |
+
+---
+
+## Cấu trúc thư mục
 
 ```text
 object_dectection_tracking/
-├── configs/                       # 4 file cấu hình phẳng: models.yaml, visdrone_vid.yaml, train_yolo11m_vid.yaml, eval.yaml
+├── configs/
+│   ├── visdrone_custom.yaml       # Cấu hình dataset chính (6 lớp + quy tắc chia 70/10/20)
+│   ├── models.yaml                # Danh mục trọng số pretrained YOLO11
+│   ├── eval.yaml                  # Bộ chỉ số đánh giá (Detection + Tracking/MOT + Hiệu năng)
+│   ├── train_yolo11m_vid.yaml     # Cấu hình tham khảo cho bước huấn luyện sau này
+│   └── visdrone_vid.yaml          # Template chuẩn VisDrone-VID 10 lớp
 ├── data/
-│   └── raw/visdrone_vid/          # Dữ liệu gốc VisDrone2019-VID (tự sinh data/processed/ khi chạy prepare_visdrone_vid.py)
+│   ├── README.md                  # Mô tả dữ liệu nguồn & quy tắc chia 70/10/20
+│   └── raw/custom_videos/
+│       └── visdrone_custom.mp4    # Video nguồn 1080p, 30 FPS, 5,746 frame (không đẩy .mp4 lên Git)
 ├── docs/
 │   ├── admin/                     # Tài liệu tham khảo / quản trị
 │   ├── papers/
 │   │   ├── Detection/             # 11 bài báo PDF (01–11: Detection, VOD, UAV Benchmarks)
 │   │   ├── Tracking/              # 7 bài báo PDF (12–18: Kalman Filter, SORT..BoT-SORT, HOTA)
-│   │   ├── README.md              # Bảng tổng quan tham số & thước đo từ 18 bài báo (hiển thị ngay trên GitHub)
-│   │   ├── references.md          # Mục lục chung 18 bài báo
-│   │   └── papers_summary.md      # Tóm tắt & hệ thống ký hiệu 18 bài báo
+│   │   ├── README.md              # Tổng quan ma trận tham số & thước đo từ 18 bài báo
+│   │   ├── references.md          # Danh mục 18 bài báo kèm link arXiv
+│   │   └── papers_summary.md      # Tóm tắt chi tiết & ký hiệu toán học 18 bài báo
 │   └── report/
-│       ├── Detection/             # Báo cáo thực nghiệm phát hiện đối tượng (baseline_yolo11m_4k.md)
-│       ├── Tracking/              # Báo cáo chuyên đề Kalman Filter & MOT (kalman_filter_and_mot.md)
-│       └── experiment_protocol_and_metrics.md  # Quy ước dữ liệu 70/10/20 & tham số đánh giá chung
+│       ├── Detection/             # Quy ước gán nhãn 6 lớp (labeling_guidelines_custom.md)
+│       ├── Tracking/              # Chuyên đề Kalman Filter & giữ ID (kalman_filter_and_mot.md)
+│       └── experiment_protocol_and_metrics.md  # Quy ước thực nghiệm & tham số đánh giá chuẩn
 ├── outputs/
-│   └── <run_tag>/                 # Gom trọn bộ 1 lần chạy: demo.mp4, summary.json, per_frame.csv, preds.json, error_cases/
-├── src/uav_vod/                   # Package Python chính: datasets/, metrics/, utils/
-├── tools/                         # 3 script CLI phẳng: run_baseline_diagnostic.py, prepare_visdrone_vid.py, export_snapshots.py
-├── tests/                         # Unit tests (pytest)
+│   └── README.md                  # Cấu trúc thư mục lưu kết quả khi chạy đánh giá / huấn luyện
+├── src/uav_vod/                   # Package Python: datasets/, metrics/, utils/
+├── tools/                         # Script CLI: prepare_visdrone_vid.py, run_baseline_diagnostic.py, export_snapshots.py
+├── tests/                         # Unit tests kiểm tra code & cấu hình (pytest)
 ├── weights/
-│   └── pretrained/                # Trọng số pretrained (.pt)
+│   ├── README.md                  # Mô tả trọng số pretrained
+│   └── pretrained/                # yolo11s_coco.pt, yolo11m_visdrone.pt, yolo11n_visdrone.pt
 ├── pyproject.toml                 # Khai báo package uav-vod & cấu hình pytest
-└── requirements.txt               # Danh sách thư viện cài đặt nhanh
+└── requirements.txt               # Danh sách thư viện Python
 ```
 
-## Lệnh sử dụng nhanh
+---
+
+## Tài liệu đọc nhanh trên GitHub
+
+- **Quy ước gán nhãn 6 lớp & chia 70/10/20 cho `visdrone_custom.mp4`:** [labeling_guidelines_custom.md](docs/report/Detection/labeling_guidelines_custom.md) và [visdrone_custom.yaml](configs/visdrone_custom.yaml)
+- **Tổng quan tham số & thước đo từ 18 bài báo khoa học:** [docs/papers/README.md](docs/papers/README.md) · [references.md](docs/papers/references.md) · [papers_summary.md](docs/papers/papers_summary.md)
+- **Chuyên đề Kalman Filter & giải pháp truy vết giữ ID (`#1 → #1`):** [kalman_filter_and_mot.md](docs/report/Tracking/kalman_filter_and_mot.md)
+- **Quy ước thực nghiệm & hệ thống chỉ số đánh giá (Detection + MOT + Hiệu năng):** [experiment_protocol_and_metrics.md](docs/report/experiment_protocol_and_metrics.md) và [eval.yaml](configs/eval.yaml)
+
+## Kiểm tra môi trường & mã nguồn
 
 ```powershell
-# Chạy đánh giá baseline & xuất video demo vào outputs/<run_tag>/
-python tools/run_baseline_diagnostic.py --model-key yolo11m_visdrone --save-video
-
-# Xem trước phân hoạch dữ liệu chuẩn 56/7/17 (~70/10/20) không ghi file
-python tools/prepare_visdrone_vid.py --dry-run
-
-# Chạy bộ kiểm thử đơn vị
+# Chạy unit tests kiểm tra thư viện tính chỉ số và cấu hình YAML (không chạy mô hình)
 pytest -v
 ```
-
-## Quy ước thực nghiệm
-
-- Giữ nguyên dữ liệu gốc trong `data/raw/visdrone_vid/`; dữ liệu đã chuyển sang định dạng YOLO được xuất vào `data/processed/visdrone_vid/` khi chạy `tools/prepare_visdrone_vid.py`.
-- **Phân hoạch dữ liệu theo chuỗi (không rò rỉ theo frame):** Giữ phân hoạch chuẩn VisDrone2019-VID (`56 Train / 7 Val / 17 Test-dev` ≈ `70% / 10% / 20%`), lấy mẫu `train_stride=4`, giữ `100%` frame ở Val/Test, mask `ignored_regions` chỉ trên tập Train và cân bằng lớp hiếm bằng `train_balanced.txt`.
-- Xem chi tiết quy ước phân hoạch, chiến lược huấn luyện và bộ chỉ số đánh giá (Detection + Multi-Object Tracking + Hiệu năng) tại [experiment_protocol_and_metrics.md](docs/report/experiment_protocol_and_metrics.md) và [eval.yaml](configs/eval.yaml).
-- Xem tổng quan ma trận tham số & thước đo từ 18 bài báo tại [docs/papers/README.md](docs/papers/README.md) (cùng [references.md](docs/papers/references.md) và [papers_summary.md](docs/papers/papers_summary.md)).
-- Xem báo cáo chuyên đề tại [baseline_yolo11m_4k.md](docs/report/Detection/baseline_yolo11m_4k.md) và [kalman_filter_and_mot.md](docs/report/Tracking/kalman_filter_and_mot.md).
-- Mỗi lần chạy đánh giá lưu gọn trong `outputs/<run_tag>/` (`demo.mp4`, `summary.json`, `per_frame.csv`, `preds.json`, `error_cases/`).

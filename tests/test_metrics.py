@@ -141,11 +141,16 @@ def test_compute_ap_and_accumulator() -> None:
     assert summary["map50"] == 1.0
 
 
-def test_visdrone_sample_annotation_loads_cleanly() -> None:
-    sample_ann = Path("data/raw/visdrone_vid/VisDrone2019-VID-val/annotations/uav0000268_05773_v.txt")
-    if not sample_ann.is_file():
-        pytest.skip("Sample VisDrone-VID annotation not downloaded locally")
+def test_visdrone_sample_annotation_loads_cleanly(tmp_path: Path) -> None:
+    sample_ann = tmp_path / "sample_seq.txt"
+    sample_ann.write_text(
+        "1,1,10,20,40,30,1,4,0,0\n"
+        "1,2,100,100,50,50,0,0,0,0\n"
+        "2,1,14,22,40,30,1,4,0,0\n",
+        encoding="utf-8",
+    )
     gt_map = load_visdrone_vid_annotations(sample_ann)
-    assert len(gt_map) == 978
-    assert gt_map[1].cardinality > 0
+    assert len(gt_map) == 2
+    assert gt_map[1].cardinality == 1
+    assert len(gt_map[1].ignored_regions) == 1
     assert np.all((gt_map[1].classes >= 0) & (gt_map[1].classes <= 9))

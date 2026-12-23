@@ -187,3 +187,14 @@ def test_project_yaml_configs_load_cleanly() -> None:
 
     eval_cfg = yaml.safe_load(Path("configs/eval.yaml").read_text(encoding="utf-8"))
     assert "hota" in eval_cfg["evaluation"]["tracking_metrics"]
+
+    custom_cfg = yaml.safe_load(Path("configs/visdrone_custom.yaml").read_text(encoding="utf-8"))
+    assert custom_cfg["nc"] == 6
+    assert [custom_cfg["names"][i] for i in range(6)] == [
+        "person",
+        "boat",
+        "motorbike",
+        "bicycle",
+        "truck",
+        "car",
+    ]

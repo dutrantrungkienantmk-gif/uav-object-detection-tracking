@@ -4,8 +4,9 @@ Tài liệu tổng hợp nhanh **toàn bộ tham số đánh giá (metrics)** v�
 
 - Mục lục đầy đủ + link arXiv: [references.md](references.md)
 - Tóm tắt chi tiết từng bài + công thức toán học: [papers_summary.md](papers_summary.md)
+- Quy ước gán nhãn 6 lớp cho `visdrone_custom.mp4`: [labeling_guidelines_custom.md](../report/Detection/labeling_guidelines_custom.md) | [visdrone_custom.yaml](../../configs/visdrone_custom.yaml)
 - Quy ước phân hoạch dữ liệu 70/10/20 & chuẩn đánh giá: [experiment_protocol_and_metrics.md](../report/experiment_protocol_and_metrics.md)
-- Báo cáo chuyên đề: [Baseline Detection 4K](../report/Detection/baseline_yolo11m_4k.md) | [Kalman Filter & MOT](../report/Tracking/kalman_filter_and_mot.md)
+- Báo cáo chuyên đề: [Kalman Filter & MOT](../report/Tracking/kalman_filter_and_mot.md) | [Baseline Detection 4K (tham chiếu)](../report/Detection/baseline_yolo11m_4k.md)
 
 ---
 
@@ -82,7 +83,8 @@ Tài liệu tổng hợp nhanh **toàn bộ tham số đánh giá (metrics)** v�
 
 | Giai đoạn | File cấu hình | Tham số khuyến nghị chuẩn |
 | :--- | :--- | :--- |
-| **Chuẩn bị dữ liệu 70/10/20** | [visdrone_vid.yaml](../../configs/visdrone_vid.yaml) + [prepare_visdrone_vid.py](../../tools/prepare_visdrone_vid.py) | `split_mode=official` (`56/7/17` ≈ `70%/8.8%/21.2%`), `train_stride=4`, `val_stride=1`, `test_stride=1`, `mask_ignored_train=True`, `repeat_threshold=0.05`, `max_repeat=3` |
+| **Dữ liệu dự án (6 lớp + `other`, 70/10/20)** | [visdrone_custom.yaml](../../configs/visdrone_custom.yaml) + [labeling_guidelines_custom.md](../report/Detection/labeling_guidelines_custom.md) | `nc=6` (`person, boat, motorbike, bicycle, truck, car`), `other/ignore` cho xe lu/xe chuyên dụng hiếm & vật `<12×12 px`, chia 3 đoạn liền mạch có đệm `3s` |
+| **Chuẩn bị dữ liệu chuẩn VisDrone-VID (tham chiếu)** | [visdrone_vid.yaml](../../configs/visdrone_vid.yaml) + [prepare_visdrone_vid.py](../../tools/prepare_visdrone_vid.py) | `split_mode=official` (`56/7/17` ≈ `70%/8.8%/21.2%`), `train_stride=4`, `val_stride=1`, `test_stride=1`, `mask_ignored_train=True`, `repeat_threshold=0.05`, `max_repeat=3` |
 | **Huấn luyện YOLO11m-VID** | [train_yolo11m_vid.yaml](../../configs/train_yolo11m_vid.yaml) | `imgsz=1280`, `epochs=40`, `patience=10`, `optimizer=AdamW`, `lr0=0.0003`, `cos_lr=True`, `box=7.5`, `cls=0.75`, `dfl=1.5`, `mosaic=1.0`, `close_mosaic=10`, `copy_paste=0.15`, `flipud=0.0`, `erasing=0.0` |
 | **Đánh giá Detection** | [eval.yaml](../../configs/eval.yaml) + [run_baseline_diagnostic.py](../../tools/run_baseline_diagnostic.py) | `imgsz=1280`, `conf=0.25` (P/R/F1/video), `map_conf=0.001` (mAP), `nms_iou=0.45`, `max_det=500`, `eval_iou=0.50`, `small_object_max_area=1024` |
 | **Cắt lát video 4K (SAHI)** | Tham chiếu bài `04_Akyon2022` | `slice_height=1280`, `slice_width=1280`, `overlap_ratio=0.20`, `postprocess_match_threshold=0.50` |

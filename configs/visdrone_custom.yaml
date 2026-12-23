@@ -1,0 +1,25 @@
+# Dataset configuration for visdrone_custom (6 evaluation classes + other/ignore)
+# Source video: data/raw/custom_videos/visdrone_custom.mp4 (1920x1080, 30 FPS, 5,746 frames, 191.53s)
+#
+# Split protocol (70 / 10 / 20 by contiguous time segments, with 2-3s buffer gaps to prevent leakage):
+#   - Train (~70%): 0.0s  -> 132.0s
+#   - Val   (~10%): 135.0s -> 152.0s
+#   - Test  (~20%): 155.0s -> 191.5s
+#
+# Rare specialized vehicles (e.g., road_roller / xe lu, handcarts) and inseparable far crowds
+# are treated as `other` / `ignore` (excluded from 6-class evaluation, matching VisDrone protocol).
+# Full labeling rules: docs/report/Detection/labeling_guidelines_custom.md
+
+path: data/processed/visdrone_custom
+train: train/images
+val: val/images
+test: test/images
+
+nc: 6
+names:
+  0: person
+  1: boat
+  2: motorbike
+  3: bicycle
+  4: truck
+  5: car
