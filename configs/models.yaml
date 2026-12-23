@@ -1,0 +1,41 @@
+# Pretrained YOLO11 model configurations for UAV Video Object Detection
+
+default_model: yolo11m_visdrone
+
+models:
+  yolo11m_visdrone:
+    weights: "weights/pretrained/yolo11m_visdrone.pt"
+    source: "https://huggingface.co/dronefreak/visdrone-yolo11m"
+    dataset_trained: "VisDrone"
+    num_classes: 11
+    eval_class_ids: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    ignore_class_ids: [10]  # 10: 'others' (excluded in standard VisDrone 10-class eval)
+    params_m: 20.06
+    imgsz: 1280  # trained at 1280 (train_args in checkpoint); use --imgsz 640 only for speed tests
+    conf_threshold: 0.25
+    iou_threshold: 0.45
+    device: 0
+
+  yolo11n_visdrone:
+    weights: "weights/pretrained/yolo11n_visdrone.pt"
+    source: "https://huggingface.co/dronefreak/visdrone-yolo11n"
+    dataset_trained: "VisDrone"
+    num_classes: 11
+    eval_class_ids: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    ignore_class_ids: [10]  # 10: 'others'
+    params_m: 2.59
+    imgsz: 1280  # trained at 1280 (train_args in checkpoint)
+    conf_threshold: 0.25
+    iou_threshold: 0.45
+    device: 0
+
+  yolo11s_coco:
+    weights: "weights/pretrained/yolo11s_coco.pt"
+    source: "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11s.pt"
+    dataset_trained: "COCO"
+    num_classes: 80
+    params_m: 9.46
+    imgsz: 640
+    conf_threshold: 0.25
+    iou_threshold: 0.45
+    device: 0

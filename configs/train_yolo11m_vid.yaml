@@ -1,0 +1,61 @@
+# Fine-tuning configuration for YOLO11m on VisDrone2019-VID
+# Follows the official VisDrone2019-VID sequence-level split (56 / 7 / 17 ~= 70 / 10 / 20)
+# and addresses baseline diagnostics (class confusion, rare classes, small objects).
+
+split_protocol:
+  split_mode: official          # official (56/7/17) or ratio (70/10/20)
+  target_ratios: [0.70, 0.10, 0.20]
+  seed: 42
+  train_stride: 4               # sample 1 of every 4 frames in train to reduce video redundancy
+  val_stride: 1                 # retain 100% of validation frames
+  test_stride: 1                # retain 100% of test frames
+  mask_ignored_train: true      # neutral-gray mask on VisDrone ignored_regions in train split only
+  repeat_threshold: 0.05        # LVIS-style rare-class repeat-factor threshold (train_balanced.txt)
+  max_repeat: 3                 # cap per-frame oversampling factor at 3x
+
+train:
+  model: weights/pretrained/yolo11m_visdrone.pt
+  data: configs/visdrone_vid.yaml
+  imgsz: 1280
+  epochs: 40
+  patience: 10
+  batch: 4
+  nbs: 64
+  workers: 4
+  seed: 42
+  amp: true
+
+  # Optimizer & LR schedule (low initial LR for domain fine-tuning from VisDrone-DET checkpoint)
+  optimizer: AdamW
+  lr0: 0.0003
+  lrf: 0.01
+  cos_lr: true
+  weight_decay: 0.0005
+  warmup_epochs: 3.0
+  warmup_momentum: 0.8
+  warmup_bias_lr: 0.05
+
+  # Loss weights (elevated cls gain to reduce car/van/truck/bus and pedestrian/people confusion)
+  box: 7.5
+  cls: 0.75
+  dfl: 1.5
+
+  # UAV-oriented data augmentation (preserve small objects <32x32)
+  mosaic: 1.0
+  close_mosaic: 10
+  scale: 0.5
+  copy_paste: 0.15
+  mixup: 0.05
+  fliplr: 0.5
+  flipud: 0.0
+  erasing: 0.0
+  hsv_h: 0.015
+  hsv_s: 0.5
+  hsv_v: 0.4
+
+  # Output logging (grouped under outputs/train/)
+  project: outputs/train
+  name: yolo11m_visdrone_vid_img1280
+  exist_ok: false
+  save: true
+  val: true

@@ -1,0 +1,24 @@
+# Core Deep Learning (install matching CUDA wheel for PyTorch as needed)
+torch>=2.1.0
+torchvision>=0.16.0
+
+# Object Detection & Tiling
+ultralytics>=8.3.0
+sahi>=0.11.18
+
+# Computer Vision & Video Processing
+opencv-python>=4.9.0
+Pillow>=10.0.0
+
+# Data & Metrics
+numpy>=1.26.0
+scipy>=1.11.0
+pandas>=2.1.0
+pyyaml>=6.0.1
+pycocotools>=2.0.7
+tqdm>=4.66.0
+matplotlib>=3.8.0
+
+# Testing & Notebooks
+pytest>=8.0.0
+jupyter>=1.0.0

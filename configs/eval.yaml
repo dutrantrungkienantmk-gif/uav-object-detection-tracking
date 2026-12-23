@@ -1,0 +1,72 @@
+# Evaluation configuration for UAV Video Object Detection & Multi-Object Tracking
+# Aligned with scientific benchmarks (COCO, VisDrone-VID/MOT, UAVDT, HOTA, CLEAR-MOT).
+
+evaluation:
+  # --- Detection protocol ---
+  iou_thresholds: [0.50, 0.75]
+  coco_iou_range: [0.50, 0.95, 0.05]
+  conf_threshold: 0.25             # Operating point for P/R/F1, Cardinality, error taxonomy, demo video
+  map_conf_threshold: 0.001        # Full ranked PR curve threshold for AP/mAP (COCO/VisDrone standard)
+  nms_iou_threshold: 0.45
+  max_det: 500                     # VisDrone dense-scene standard (AR@500)
+  small_object_max_area: 1024      # < 32x32 px (COCO small object threshold)
+  medium_object_max_area: 9216     # 32x32 to 96x96 px
+  matching_strategy: "greedy_conf" # options: greedy_conf, hungarian
+
+  # --- Detection metrics (Group A) ---
+  metrics:
+    - iou
+    - mean_iou_tp
+    - tp
+    - fp
+    - fn
+    - ignored_predictions
+    - fp_background
+    - fp_localization
+    - fp_class_confusion
+    - fp_duplicate
+    - fn_small
+    - fn_medium
+    - fn_large
+    - precision
+    - recall
+    - f1_score
+    - small_object_recall
+    - gt_object_cardinality
+    - pred_cardinality
+    - cardinality_mae
+    - map_50
+    - map_75
+    - map_50_95
+    - ar_500
+
+  # --- Multi-Object Tracking & ID consistency metrics (Group B: HOTA + CLEAR-MOT + IDF1) ---
+  tracking_metrics:
+    - hota
+    - deta
+    - assa
+    - loca
+    - mota
+    - motp
+    - idf1
+    - idp
+    - idr
+    - idsw
+    - frag
+    - mt
+    - pt
+    - ml
+    - faf
+
+  # --- Runtime & model complexity metrics (Group C) ---
+  efficiency_metrics:
+    - fps_det
+    - fps_trk
+    - fps_e2e
+    - avg_det_ms
+    - avg_e2e_ms
+    - params_m
+    - gflops
+
+  save_per_frame_csv: true
+  output_dir: "outputs"

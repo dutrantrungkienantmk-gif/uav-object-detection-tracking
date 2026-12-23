@@ -1,0 +1,49 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.env
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Datasets, Weights & Outputs (ignore all files at any depth, keep .gitkeep)
+data/**
+!data/**/
+!data/**/.gitkeep
+
+weights/**
+!weights/**/
+!weights/**/.gitkeep
+
+outputs/**
+!outputs/**/
+!outputs/**/.gitkeep
+
+# Heavy model & media binaries anywhere in repo
+*.pt
+*.pth
+*.onnx
+*.engine
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Avoid committing downloaded paper PDFs (track links/notes in docs/papers/references.md)
+docs/papers/**/*.pdf
