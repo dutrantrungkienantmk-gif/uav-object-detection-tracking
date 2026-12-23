@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "uav-vod"
 version = "0.1.0"
-description = "UAV Video Object Detection and Evaluation Toolkit (Graduation Thesis)"
+description = "UAV Video Object Detection, Tracking and Evaluation Toolkit"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

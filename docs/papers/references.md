@@ -1,6 +1,6 @@
 # Danh mục bài báo khoa học — Object Detection, UAV VOD & Multi-Object Tracking
 
-> Toàn bộ 18 file PDF bản truy cập mở (arXiv) đã được tải về cục bộ trong `docs/papers/` (được `.gitignore` bỏ qua khi đẩy Git), chia gọn thành 2 thư mục **`Detection/`** (`01`–`11`) và **`Tracking/`** (`12`–`18`).
+> Toàn bộ 18 file PDF bản truy cập mở (arXiv) đã được lưu trong `docs/papers/`, chia gọn thành 2 thư mục **`Detection/`** (`01`–`11`) và **`Tracking/`** (`12`–`18`).
 
 ---
 

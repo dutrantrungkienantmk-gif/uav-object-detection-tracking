@@ -117,7 +117,7 @@ Do phân bố lớp trên VisDrone rất mất cân bằng (`car` và `pedestria
 
 ---
 
-## 4. Lộ trình Thực nghiệm Chuẩn cho Đồ án (Ablation Study)
+## 4. Lộ trình Thực nghiệm Chuẩn (Ablation Study)
 1. **Mốc 0 (Baseline Detector):** `yolo11m_visdrone` pretrained DET (`imgsz=1280`) — đánh giá Nhóm A & C.
 2. **Mốc 1 (Fine-tune VisDrone-VID):** Huấn luyện theo đúng phân hoạch 56/7/17 (`stride=4`, mask `ignored_regions`, `train_balanced.txt`, `cls=0.75`) — so sánh cải thiện `mAP@50`, `F1`, `FP_CLS`.
 3. **Mốc 2 (Vật thể nhỏ / Video 4K):** So sánh `SAHI` vs cải tiến tầng `P2` trên chuỗi 4K (`uav0000268_05773_v`) — đối chiếu `Small-Object Recall` và đánh đổi `FPS`.

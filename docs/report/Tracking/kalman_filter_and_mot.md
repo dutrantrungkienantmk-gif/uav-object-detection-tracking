@@ -137,7 +137,7 @@ Khi đánh giá tracker trên chuỗi VisDrone-VID (vốn đã có sẵn `target
 
 ---
 
-## 6. Khuyến nghị tích hợp cho Đồ án
+## 6. Khuyến nghị tích hợp vào Hệ thống
 
 1. **Giai đoạn 1 (Benchmark Tracker ngay trên YOLO11m):** Tận dụng cột `target_id` có sẵn trong `uav0000268_05773_v.txt` để so sánh trực tiếp **ByteTrack** (`bytetrack.yaml`) vs **BoT-SORT có CMC** (`botsort.yaml`, `gmc_method: sparseOptFlow`, `track_buffer: 30`, `track_high_thresh: 0.25`, `track_low_thresh: 0.10`).
 2. **Giai đoạn 2 (Khắc phục nguyên nhân gốc của FN trên 4K):** Theo phân tích HOTA, tracker mạnh đến đâu cũng bị giới hạn bởi `DetA` của detector. Do đó cần kết hợp nâng `Recall` vật thể nhỏ (fine-tune VisDrone-VID + SAHI/P2 head) với **BoT-SORT (CMC)** để tối ưu đồng thời cả `DetA` lẫn `AssA`.
