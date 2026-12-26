@@ -35,19 +35,27 @@ Ngoài ra, tệp `.cvat/docker-compose.override.yml` ánh xạ thư mục ảnh 
 
 Giữ nguyên cả container lẫn volume, giải phóng toàn bộ RAM/CPU, sáng hôm sau mở lại chỉ mất ~5–10 giây:
 
-```powershell
-cd d:\object_dectection_tracking\.cvat
-docker compose -p cvat stop
-```
+- **Trong Command Prompt (CMD — dấu nhắc `C:\Users\...>`):** *(phải có `/d` để chuyển sang ổ `D:`)*
+  ```cmd
+  cd /d d:\object_dectection_tracking\.cvat
+  docker compose -p cvat stop
+  ```
+- **Trong PowerShell:**
+  ```powershell
+  cd d:\object_dectection_tracking\.cvat
+  docker compose -p cvat stop
+  ```
 
 ### Cách 2 — Tắt và gỡ container, vẫn giữ 100% dữ liệu Volume
 
 Dùng khi cần làm mới container hoặc áp dụng thay đổi trong `docker-compose.override.yml`:
 
-```powershell
-cd d:\object_dectection_tracking\.cvat
-docker compose -p cvat down
-```
+- **CMD:** `cd /d d:\object_dectection_tracking\.cvat` rồi chạy `docker compose -p cvat down`
+- **PowerShell:**
+  ```powershell
+  cd d:\object_dectection_tracking\.cvat
+  docker compose -p cvat down
+  ```
 
 > **Lưu ý:** Lệnh `docker compose -p cvat down` **KHÔNG có cờ `-v`** chỉ gỡ container và mạng ảo, **giữ nguyên toàn bộ Docker Volumes**.
 
@@ -62,12 +70,22 @@ Sau khi chạy xong Cách 1 hoặc Cách 2:
 ## 4. Cách BẬT LẠI CVAT Docker
 
 1. **Mở Docker Desktop** và chờ góc dưới bên trái hiện **`Engine running`** (màu xanh).
-2. **Khởi động lại các container CVAT** trong PowerShell:
+2. **Khởi động lại các container CVAT:**
 
-   ```powershell
-   cd d:\object_dectection_tracking\.cvat
-   docker compose -p cvat up -d
-   ```
+   - **Trong Command Prompt (CMD — dấu nhắc `C:\Users\...>`):** *(bắt buộc có `/d` để đổi từ ổ `C:` sang ổ `D:`)*
+     ```cmd
+     cd /d d:\object_dectection_tracking\.cvat
+     docker compose -p cvat up -d
+     ```
+   - **Trong PowerShell:**
+     ```powershell
+     cd d:\object_dectection_tracking\.cvat
+     docker compose -p cvat up -d
+     ```
+   - **Hoặc lệnh 1 dòng chạy từ bất kỳ thư mục nào (dùng chung cho cả CMD & PowerShell):**
+     ```cmd
+     docker compose -p cvat -f d:\object_dectection_tracking\.cvat\docker-compose.yml -f d:\object_dectection_tracking\.cvat\docker-compose.override.yml up -d
+     ```
 
    *(Nếu trước đó tắt bằng `docker compose -p cvat stop`, bạn dùng `docker compose -p cvat start` hoặc `docker compose -p cvat up -d` đều an toàn — `up -d` luôn tự nạp đúng cả `docker-compose.yml` lẫn `docker-compose.override.yml` với cùng project `cvat`.)*
 
@@ -77,7 +95,7 @@ Sau khi chạy xong Cách 1 hoặc Cách 2:
    docker compose -p cvat ps
    ```
 
-   Chờ đến khi `cvat_db`, `cvat_server`, `cvat_ui`, `traefik` đều ở trạng thái **`Up`** (`cvat_redis_ondisk` là `healthy`).
+   *(Thêm `-a` nếu muốn xem cả container đang ở trạng thái tắt `Exited`.)* Chờ đến khi `cvat_db`, `cvat_server`, `cvat_ui`, `traefik` đều ở trạng thái **`Up`** (`cvat_redis_ondisk` là `healthy`).
 
 4. **Mở trình duyệt truy cập** `http://localhost:8080`, đăng nhập bằng tài khoản cục bộ đã tạo và tiếp tục công việc gán nhãn.
 
@@ -129,6 +147,8 @@ Ngoài ra, có thể sao lưu trực tiếp từng Task ngay trên web CVAT: và
 
 ## 7. Xử lý sự cố thường gặp
 
+- **Gặp lỗi `no configuration file provided: not found` khi chạy trong CMD (`C:\Users\...>`):**
+  Trong Command Prompt (CMD), lệnh `cd d:\...` thiếu cờ `/d` sẽ không đổi ổ đĩa. Hãy chạy `cd /d d:\object_dectection_tracking\.cvat` trước, rồi mới chạy `docker compose -p cvat up -d`.
 - **Vào `http://localhost:8080` báo `502 Bad Gateway` hoặc `404` ngay sau khi bật:**
   `cvat_server` thường cần 20–40 giây để khởi động Django & kết nối PostgreSQL sau khi container báo `Up`. Chờ thêm vài chục giây rồi nhấn `F5`, hoặc kiểm tra nhật ký khởi động:
   ```powershell
