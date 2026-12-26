@@ -1,15 +1,3 @@
-"""Parser and data structures for VisDrone-VID sequences and GT annotations.
-
-VisDrone-VID annotation line format (1-indexed frames):
-    <frame_index>,<target_id>,<bbox_left>,<bbox_top>,<bbox_width>,<bbox_height>,
-    <score>,<object_category>,<truncation>,<occlusion>
-
-Category IDs in raw VisDrone-VID files:
-    0: ignored regions
-    1..10: evaluated classes (mapped to 0..9 to match YOLO class indices)
-    11: others (ignored during standard 10-class VisDrone evaluation)
-"""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -34,24 +22,20 @@ VISDRONE_CLASSES: List[str] = [
 
 @dataclass
 class FrameGroundTruth:
-    """Ground truth annotations for a single VisDrone-VID video frame."""
-
     frame_id: int
-    boxes: np.ndarray           # (M, 4) float32 in [x1, y1, x2, y2]
-    classes: np.ndarray         # (M,) int64 in 0..9
-    track_ids: np.ndarray       # (M,) int64
-    truncations: np.ndarray     # (M,) int64
-    occlusions: np.ndarray      # (M,) int64
-    ignored_regions: np.ndarray # (R, 4) float32 in [x1, y1, x2, y2]
+    boxes: np.ndarray
+    classes: np.ndarray
+    track_ids: np.ndarray
+    truncations: np.ndarray
+    occlusions: np.ndarray
+    ignored_regions: np.ndarray
 
     @property
     def cardinality(self) -> int:
-        """GT Object Cardinality: total number of valid target instances."""
         return int(len(self.boxes))
 
 
 def empty_frame_gt(frame_id: int) -> FrameGroundTruth:
-    """Return an empty FrameGroundTruth container for frames with no objects."""
     return FrameGroundTruth(
         frame_id=frame_id,
         boxes=np.zeros((0, 4), dtype=np.float32),
@@ -64,7 +48,6 @@ def empty_frame_gt(frame_id: int) -> FrameGroundTruth:
 
 
 def load_visdrone_vid_annotations(ann_path: Path | str) -> Dict[int, FrameGroundTruth]:
-    """Load a VisDrone-VID sequence annotation `.txt` file grouped by 1-based frame_id."""
     ann_path = Path(ann_path)
     if not ann_path.is_file():
         raise FileNotFoundError(f"Annotation file not found: {ann_path}")
@@ -95,7 +78,6 @@ def load_visdrone_vid_annotations(ann_path: Path | str) -> Dict[int, FrameGround
             all_frame_ids.add(frame_id)
             x2, y2 = x + w, y + h
 
-            # Official VisDrone protocol: cat 0 (ignored regions), cat 11 (others), or score 0
             if cat == 0 or cat == 11 or score == 0:
                 per_frame_ignored.setdefault(frame_id, []).append([x, y, x2, y2])
             elif 1 <= cat <= 10:
@@ -139,7 +121,6 @@ def load_visdrone_vid_annotations(ann_path: Path | str) -> Dict[int, FrameGround
 
 
 def list_sequence_frames(seq_dir: Path | str) -> List[tuple[int, Path]]:
-    """Return sorted `(frame_id, image_path)` pairs for a VisDrone-VID sequence folder."""
     seq_dir = Path(seq_dir)
     if not seq_dir.is_dir():
         raise FileNotFoundError(f"Sequence directory not found: {seq_dir}")

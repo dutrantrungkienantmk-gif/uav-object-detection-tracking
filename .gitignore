@@ -21,6 +21,7 @@ Thumbs.db
 # Raw 4K image sequences (>1 GB, hosted on HuggingFace) & generated processed dataset copies
 data/raw/**/sequences/
 data/processed/
+.cvat/
 
 # Heavy video & compiled engine binaries exceeding GitHub 100 MB single-file limit
 *.mp4

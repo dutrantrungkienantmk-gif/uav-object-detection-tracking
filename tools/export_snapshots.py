@@ -1,9 +1,3 @@
-"""Export annotated per-frame JPG snapshots and an interactive HTML inspector.
-
-Reuses cached predictions (`outputs/<run_tag>/preds.json`) and recorded
-per-frame inference timing so frames can be rendered on CPU without re-running detection.
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -23,53 +17,26 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from uav_vod.datasets.visdrone_vid import (  # noqa: E402
+from uav_vod.datasets.visdrone_vid import (
     VISDRONE_CLASSES,
     empty_frame_gt,
     list_sequence_frames,
     load_visdrone_vid_annotations,
 )
-from uav_vod.metrics.detection import evaluate_frame  # noqa: E402
-from uav_vod.utils.visualize import render_diagnostic_frame  # noqa: E402
+from uav_vod.metrics.detection import evaluate_frame
+from uav_vod.utils.visualize import render_diagnostic_frame
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Export annotated snapshots & HTML error browser.")
-    parser.add_argument(
-        "--run-tag",
-        type=str,
-        default=None,
-        help="Single run tag to export (matching outputs/<run_tag>/summary.json).",
-    )
-    parser.add_argument(
-        "--all",
-        action="store_true",
-        help="Export all runs that have a summary.json in outputs/<run_tag>/.",
-    )
-    parser.add_argument(
-        "--dataset-root",
-        type=Path,
-        default=Path("data/raw/visdrone_vid/VisDrone2019-VID-val"),
-        help="VisDrone-VID split folder containing sequences/ and annotations/.",
-    )
-    parser.add_argument(
-        "--model-config",
-        type=Path,
-        default=Path("configs/models.yaml"),
-    )
-    parser.add_argument(
-        "--runs-root",
-        type=Path,
-        default=Path("outputs"),
-        help="Root directory containing per-run folders (`<run_tag>/summary.json`).",
-    )
-    parser.add_argument(
-        "--output-root",
-        type=Path,
-        default=Path("outputs/snapshots"),
-    )
-    parser.add_argument("--step", type=int, default=1, help="Export every N-th frame (1 = all frames).")
-    parser.add_argument("--jpeg-quality", type=int, default=85, help="JPEG encoding quality (1-100).")
+    parser.add_argument("--run-tag", type=str, default=None)
+    parser.add_argument("--all", action="store_true")
+    parser.add_argument("--dataset-root", type=Path, default=Path("data/raw/visdrone_vid/VisDrone2019-VID-val"))
+    parser.add_argument("--model-config", type=Path, default=Path("configs/models.yaml"))
+    parser.add_argument("--runs-root", type=Path, default=Path("outputs"))
+    parser.add_argument("--output-root", type=Path, default=Path("outputs/snapshots"))
+    parser.add_argument("--step", type=int, default=1)
+    parser.add_argument("--jpeg-quality", type=int, default=85)
     return parser.parse_args()
 
 
@@ -144,7 +111,6 @@ def _build_run_html(summary: dict, records: List[dict], out_html: Path) -> None:
   .b-dup {{ color: #d8b4fe; border-color: var(--dup); }}
   .b-fn {{ color: #fde047; border-color: var(--fn); }}
   .conf-line {{ font-size: 11px; color: #f5d0fe; }}
-  /* Lightbox */
   #lb {{ position: fixed; inset: 0; background: rgba(0,0,0,0.92); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 100; padding: 16px; }}
   #lb.open {{ display: flex; }}
   #lb img {{ max-width: 96vw; max-height: 82vh; border: 1px solid #475569; }}
@@ -442,7 +408,6 @@ def export_run(
             pred_boxes = np.asarray(p_item["boxes_xyxy"], dtype=np.float32)
             pred_classes = np.asarray(p_item["classes"], dtype=np.int64)
             pred_scores = np.asarray(p_item["scores"], dtype=np.float32)
-            # Predictions JSON may hold low-confidence detections (for mAP); draw only the operating point.
             keep = pred_scores >= op_conf
             pred_boxes, pred_classes, pred_scores = pred_boxes[keep], pred_classes[keep], pred_scores[keep]
         else:
@@ -509,7 +474,6 @@ def export_run(
             }
         )
 
-    # Save CSV index & interactive HTML
     idx_csv = run_dir / "frames_index.csv"
     if records:
         with idx_csv.open("w", newline="", encoding="utf-8") as f:
@@ -520,7 +484,6 @@ def export_run(
     _build_run_html(summary, records, run_dir / "index.html")
     total_mb = sum(p.stat().st_size for p in run_dir.glob("*.jpg")) / (1024 * 1024)
 
-    # Print exact error-coverage stats
     c_bg = sum(1 for r in records if r["fp_bg"] > 0)
     c_loc = sum(1 for r in records if r["fp_loc"] > 0)
     c_cls = sum(1 for r in records if r["fp_cls"] > 0)

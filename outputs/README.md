@@ -11,6 +11,8 @@ Thư mục này lưu trữ kết quả thực nghiệm (suy luận baseline, ch�
   - `samples/`: 17 ảnh chụp mẫu tiêu biểu (bao gồm `peak_f5042_t168s_n110.jpg`).
   - `demo.mp4`: video trực quan hóa H.264 *(lưu cục bộ, không đẩy lên Git do quy tắc `*.mp4` trong `.gitignore`)*.
   - Xem phân tích chi tiết tại [docs/report/week_1_report.md](../docs/report/week_1_report.md).
+- **`outputs/gt_preview/`** *(Tuần 2 — kiểm thử trực quan nhãn mẫu CVAT)*:
+  - Chứa ảnh xem trước hộp bao Ground Truth (`frame_0001_gt.jpg`) phục vụ kiểm tra nhanh quy ước 6 lớp (xem [docs/report/week_2_report.md](../docs/report/week_2_report.md)).
 
 ## Quy ước lưu trữ cho các lượt đánh giá & huấn luyện tiếp theo
 

@@ -1,13 +1,3 @@
-"""Run a pretrained YOLO11 model on a VisDrone-VID sequence with full GT diagnostics.
-
-All artifacts for a run are grouped inside `outputs/<run_tag>/`:
-1. `preds.json`      — Raw predictions JSON (down to `--map-conf`)
-2. `per_frame.csv`   — Per-frame metrics table
-3. `summary.json`    — Full sequence summary JSON
-4. `demo.mp4`        — Annotated GT vs. YOLO comparison video (when `--save-video`)
-5. `error_cases/`    — Top worst error frames (FN / FP / Cardinality)
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -39,7 +29,6 @@ from uav_vod.utils.visualize import render_diagnostic_frame
 
 
 def create_video_writer(path: Path, fps: float, width: int, height: int) -> tuple[cv2.VideoWriter, int, int]:
-    """Open an H.264 (avc1) VideoWriter compatible with VS Code/browsers/PowerPoint, with fallback."""
     out_w = width - (width % 2)
     out_h = height - (height % 2)
     candidates: List[tuple[int, str]] = []
@@ -57,23 +46,9 @@ def create_video_writer(path: Path, fps: float, width: int, height: int) -> tupl
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run YOLO11 diagnostic on VisDrone-VID.")
-    parser.add_argument(
-        "--model-key",
-        type=str,
-        default="yolo11m_visdrone",
-        help="Model key inside configs/models.yaml",
-    )
-    parser.add_argument(
-        "--model-config",
-        type=Path,
-        default=Path("configs/models.yaml"),
-    )
-    parser.add_argument(
-        "--output-root",
-        type=Path,
-        default=Path("outputs"),
-        help="Parent directory where `<run_tag>/` artifacts are saved",
-    )
+    parser.add_argument("--model-key", type=str, default="yolo11m_visdrone")
+    parser.add_argument("--model-config", type=Path, default=Path("configs/models.yaml"))
+    parser.add_argument("--output-root", type=Path, default=Path("outputs"))
     parser.add_argument(
         "--sequence-dir",
         type=Path,
@@ -84,30 +59,15 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=Path("data/raw/visdrone_vid/VisDrone2019-VID-val/annotations/uav0000268_05773_v.txt"),
     )
-    parser.add_argument("--imgsz", type=int, default=None, help="Override inference imgsz")
-    parser.add_argument(
-        "--conf",
-        type=float,
-        default=0.25,
-        help="Operating confidence threshold: used for P/R/F1, cardinality, error analysis and the demo video",
-    )
-    parser.add_argument(
-        "--map-conf",
-        type=float,
-        default=0.001,
-        help="Inference confidence threshold for AP/mAP (standard COCO/VisDrone protocol keeps ~all detections)",
-    )
-    parser.add_argument("--nms-iou", type=float, default=0.45, help="NMS IoU threshold")
-    parser.add_argument(
-        "--max-det",
-        type=int,
-        default=500,
-        help="Max detections per image (VisDrone standard = 500; Ultralytics default would be 300)",
-    )
-    parser.add_argument("--eval-iou", type=float, default=0.50, help="Evaluation IoU threshold")
-    parser.add_argument("--fps", type=int, default=30, help="Output demo video FPS")
-    parser.add_argument("--save-video", action="store_true", help="Render GT vs YOLO demo .mp4")
-    parser.add_argument("--save-error-frames", type=int, default=5, help="Save top-K worst frames")
+    parser.add_argument("--imgsz", type=int, default=None)
+    parser.add_argument("--conf", type=float, default=0.25)
+    parser.add_argument("--map-conf", type=float, default=0.001)
+    parser.add_argument("--nms-iou", type=float, default=0.45)
+    parser.add_argument("--max-det", type=int, default=500)
+    parser.add_argument("--eval-iou", type=float, default=0.50)
+    parser.add_argument("--fps", type=int, default=30)
+    parser.add_argument("--save-video", action="store_true")
+    parser.add_argument("--save-error-frames", type=int, default=5)
     return parser.parse_args()
 
 
@@ -136,11 +96,9 @@ def main() -> None:
         raise RuntimeError(f"Could not read image: {frames[0][1]}")
     height, width = first_img.shape[:2]
 
-    # Predict once at the low mAP threshold; operating-point metrics re-filter these detections at --conf.
     infer_conf = min(args.map_conf, args.conf)
 
     model = YOLO(str(weights_path))
-    # Warmup GPU
     _ = model.predict(
         first_img, imgsz=imgsz, conf=infer_conf, iou=args.nms_iou, max_det=args.max_det, device=device, verbose=False
     )
@@ -156,14 +114,12 @@ def main() -> None:
     if args.save_video:
         video_writer, out_w, out_h = create_video_writer(demo_video_path, float(args.fps), width, height)
 
-    accumulator = VideoEvaluationAccumulator(VISDRONE_CLASSES, iou_threshold=args.eval_iou)  # operating point
-    ap_accumulator = VideoEvaluationAccumulator(VISDRONE_CLASSES, iou_threshold=args.eval_iou)  # AP / mAP
+    accumulator = VideoEvaluationAccumulator(VISDRONE_CLASSES, iou_threshold=args.eval_iou)
+    ap_accumulator = VideoEvaluationAccumulator(VISDRONE_CLASSES, iou_threshold=args.eval_iou)
     per_frame_rows: List[dict] = []
     raw_predictions: List[dict] = []
     det_times_ms: List[float] = []
     e2e_times_ms: List[float] = []
-
-    # Keep lightweight records to extract top worst error frames after sequence completes
     frame_records = []
 
     for fid, img_path in frames:
@@ -201,7 +157,6 @@ def main() -> None:
 
         gt = gt_map.get(fid, empty_frame_gt(fid))
 
-        # (1) AP / mAP: every detection down to --map-conf
         ap_res = evaluate_frame(
             frame_id=fid,
             pred_boxes=all_boxes,
@@ -215,7 +170,6 @@ def main() -> None:
         )
         ap_accumulator.add_frame(ap_res, all_classes, all_scores, gt.boxes, gt.classes)
 
-        # (2) Operating point: only detections with score >= --conf
         keep = all_scores >= args.conf
         pred_boxes, pred_classes, pred_scores = all_boxes[keep], all_classes[keep], all_scores[keep]
         eval_res = evaluate_frame(
@@ -255,7 +209,6 @@ def main() -> None:
         raw_predictions.append(
             {
                 "frame_id": fid,
-                # All detections down to --map-conf, so any threshold can be re-evaluated offline
                 "boxes_xyxy": np.round(all_boxes, 2).tolist(),
                 "classes": all_classes.tolist(),
                 "scores": np.round(all_scores, 4).tolist(),
@@ -291,18 +244,15 @@ def main() -> None:
     if video_writer is not None:
         video_writer.release()
 
-    # Export predictions JSON
     pred_out = run_dir / "preds.json"
     pred_out.write_text(json.dumps(raw_predictions), encoding="utf-8")
 
-    # Export per-frame CSV
     csv_out = run_dir / "per_frame.csv"
     with csv_out.open("w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(per_frame_rows[0].keys()))
         writer.writeheader()
         writer.writerows(per_frame_rows)
 
-    # Save top worst frames for error analysis
     saved_error_imgs: List[str] = []
     if args.save_error_frames > 0:
         err_dir = run_dir / "error_cases"
@@ -323,11 +273,9 @@ def main() -> None:
             cv2.imwrite(str(out_img), vis)
             saved_error_imgs.append(str(out_img))
 
-    # Build and export overall summary JSON
     summary = accumulator.summarize()
     ap_summary = ap_accumulator.summarize()
-    # AP fields come from the low-threshold run (standard protocol); everything else is at the operating --conf.
-    summary["map50_at_operating_conf"] = summary["map50"]  # truncated PR curve, kept only for comparison
+    summary["map50_at_operating_conf"] = summary["map50"]
     summary["map50"] = ap_summary["map50"]
     for cname, stats in summary["per_class"].items():
         stats["ap50"] = ap_summary["per_class"][cname]["ap50"]
@@ -358,7 +306,6 @@ def main() -> None:
     summary_out = run_dir / "summary.json"
     summary_out.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    # Compact console summary
     print(f"\n=== DIAGNOSTIC SUMMARY: {run_tag} ({width}x{height}, device={summary['device']}) ===")
     print(
         f"Frames: {summary['num_frames']} | GT Card Total: {summary['gt_object_cardinality_total']} "

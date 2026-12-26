@@ -1,5 +1,3 @@
-"""OpenCV visualization helpers for GT vs. Prediction diagnostic frames."""
-
 from __future__ import annotations
 
 from typing import Sequence
@@ -9,14 +7,14 @@ import numpy as np
 
 from uav_vod.metrics.detection import FrameEvalResult, box_iou_matrix
 
-COLOR_GT_MATCHED = (60, 220, 60)     # Green: GT matched by model
-COLOR_GT_MISSED = (0, 215, 255)      # Yellow: FN (missed GT)
-COLOR_PRED_TP = (255, 190, 0)        # Cyan-Blue: TP prediction
-COLOR_PRED_FP_BG = (40, 40, 255)     # Red: Background FP
-COLOR_PRED_FP_LOC = (0, 120, 255)    # Orange: Localization FP
-COLOR_PRED_FP_CLS = (255, 50, 220)   # Magenta: Class Confusion FP
-COLOR_PRED_FP_DUP = (180, 0, 180)    # Purple: Duplicate FP
-COLOR_IOU_FILL = (140, 240, 140)     # Soft green-cyan tint for GT ∩ Pred overlap
+COLOR_GT_MATCHED = (60, 220, 60)
+COLOR_GT_MISSED = (0, 215, 255)
+COLOR_PRED_TP = (255, 190, 0)
+COLOR_PRED_FP_BG = (40, 40, 255)
+COLOR_PRED_FP_LOC = (0, 120, 255)
+COLOR_PRED_FP_CLS = (255, 50, 220)
+COLOR_PRED_FP_DUP = (180, 0, 180)
+COLOR_IOU_FILL = (140, 240, 140)
 
 SHORT_NAMES = {
     "pedestrian": "ped",
@@ -89,11 +87,9 @@ def render_diagnostic_frame(
     fps_det: float,
     pad_top: bool = False,
 ) -> np.ndarray:
-    """Overlay GT boxes, YOLO predictions, shaded IoU overlap, compact labels, and HUD."""
     img = frame_bgr.copy()
     h, w = img.shape[:2]
 
-    # 1. Softly shade GT ∩ Pred intersection regions for TP / FP_LOC to visualize IoU
     if len(pred_boxes) > 0 and len(gt_boxes) > 0:
         iou_mat = box_iou_matrix(pred_boxes, gt_boxes)
         shade = img.copy()
@@ -117,7 +113,6 @@ def render_diagnostic_frame(
         if has_shade:
             cv2.addWeighted(shade, 0.22, img, 0.78, 0.0, img)
 
-    # 2. Draw GT boxes (solid green if matched, dashed yellow if missed FN)
     for i, box in enumerate(gt_boxes):
         x1, y1, x2, y2 = [int(round(v)) for v in box]
         sname = _short_name(int(gt_classes[i]), class_names)
@@ -128,7 +123,6 @@ def render_diagnostic_frame(
             _draw_dashed_rect(img, (x1, y1), (x2, y2), COLOR_GT_MISSED, thickness=1, dash_len=5)
             _draw_tiny_label(img, f"FN:{sname}", x1, y1 - 2, COLOR_GT_MISSED)
 
-    # 3. Draw predictions with compact labels and IoU
     status_color_map = {
         "tp": COLOR_PRED_TP,
         "fp_bg": COLOR_PRED_FP_BG,
@@ -160,7 +154,6 @@ def render_diagnostic_frame(
             tag = f"BG:{sname} {score:.2f}"
         _draw_tiny_label(img, tag, x1, y2 + 9, color)
 
-    # 4. Compact HUD (placed in an external top strip when pad_top=True so it never covers objects)
     hud_h = 54
     if pad_top:
         canvas = np.full((h + hud_h, w, 3), 18, dtype=np.uint8)

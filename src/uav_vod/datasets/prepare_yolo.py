@@ -1,18 +1,3 @@
-"""Prepare VisDrone-VID raw sequences into YOLO-format train/val/test datasets.
-
-Key safeguards for Video Object Detection:
-- Sequence-level splits only (zero temporal leakage across train/val/test).
-- Official VisDrone2019-VID split mapping by default:
-    VisDrone2019-VID-train    (56 sequences, ~70.0%) -> train
-    VisDrone2019-VID-val      ( 7 sequences,  ~8.8%) -> val
-    VisDrone2019-VID-test-dev (17 sequences, ~21.2%) -> test
-- Temporal subsampling (`train_stride`) on train frames while retaining 100% of
-  val and test frames (`val_stride=1`, `test_stride=1`).
-- Optional neutral-gray masking of VisDrone `ignored_regions` on train frames only.
-- Repeat-factor oversampling manifest (`train_balanced.txt`) for rare classes
-  without duplicating image files on disk.
-"""
-
 from __future__ import annotations
 
 import csv
@@ -44,8 +29,6 @@ OFFICIAL_SPLIT_DIRS: Dict[str, str] = {
 
 @dataclass(frozen=True)
 class SequenceEntry:
-    """Metadata pointing to one raw VisDrone-VID sequence and its annotation file."""
-
     source_split: str
     seq_name: str
     seq_dir: Path
@@ -53,7 +36,6 @@ class SequenceEntry:
 
 
 def _resolve_split_root(raw_root: Path, folder_name: str) -> Path | None:
-    """Handle both `raw_root/<split>/sequences` and nested `raw_root/<split>/<split>/sequences`."""
     direct = raw_root / folder_name
     if (direct / "sequences").is_dir() and (direct / "annotations").is_dir():
         return direct
@@ -67,7 +49,6 @@ def discover_raw_sequences(
     raw_root: Path | str,
     split_dirs: Mapping[str, str] = OFFICIAL_SPLIT_DIRS,
 ) -> Dict[str, List[SequenceEntry]]:
-    """Discover all valid local VisDrone-VID sequences that have both frames and GT `.txt`."""
     raw_root = Path(raw_root)
     discovered: Dict[str, List[SequenceEntry]] = {"train": [], "val": [], "test": []}
 
@@ -95,7 +76,6 @@ def discover_raw_sequences(
 
 
 def verify_no_sequence_leakage(splits: Mapping[str, Sequence[SequenceEntry | str]]) -> None:
-    """Raise ValueError if any sequence name appears in more than one split."""
     seen: Dict[str, str] = {}
     duplicates: List[str] = []
     for split_name, entries in splits.items():
@@ -115,7 +95,6 @@ def split_sequences_by_ratio(
     test_ratio: float = 0.20,
     seed: int = 42,
 ) -> Dict[str, List[SequenceEntry]]:
-    """Deterministically split a pool of sequences into train/val/test without leakage."""
     total_ratio = train_ratio + val_ratio + test_ratio
     if total_ratio <= 0.0:
         raise ValueError("Split ratios must sum to a positive value.")
@@ -161,7 +140,6 @@ def boxes_xyxy_to_yolo(
     img_h: int,
     min_box_px: float = 2.0,
 ) -> List[str]:
-    """Convert pixel `[x1, y1, x2, y2]` boxes to normalized YOLO label lines."""
     if img_w <= 0 or img_h <= 0:
         raise ValueError(f"Invalid image dimensions: {img_w}x{img_h}")
     if len(boxes_xyxy) == 0:
@@ -193,7 +171,6 @@ def mask_ignored_regions(
     ignored_regions: np.ndarray,
     fill_value: int = 114,
 ) -> np.ndarray:
-    """Fill VisDrone ignored regions with neutral gray on a copy of the frame."""
     if len(ignored_regions) == 0:
         return img_bgr.copy()
 
@@ -214,13 +191,6 @@ def compute_repeat_factors(
     freq_threshold: float = 0.05,
     max_repeat: int = 3,
 ) -> Tuple[List[int], Dict[int, float]]:
-    """Compute per-frame LVIS-style repeat factors to oversample rare classes.
-
-    For each class c with frame frequency f_c = count_frames(c) / N:
-        r_c = max(1.0, sqrt(freq_threshold / f_c))
-    Each frame i gets repeat factor:
-        R_i = min(max_repeat, ceil(max_{c in frame_i} r_c))
-    """
     n_frames = len(frame_class_sets)
     if n_frames == 0:
         return [], {}
@@ -252,7 +222,6 @@ def compute_repeat_factors(
 
 
 def _place_image(src: Path, dst: Path, link_mode: str) -> None:
-    """Place an unmodified image into destination using hardlink or copy."""
     if dst.exists():
         dst.unlink()
     if link_mode == "hardlink":
@@ -280,11 +249,6 @@ def prepare_visdrone_vid_dataset(
     link_mode: str = "hardlink",
     dry_run: bool = False,
 ) -> Dict[str, object]:
-    """Convert raw VisDrone-VID sequences into Ultralytics YOLO format + manifests.
-
-    Returns a structured manifest dict summarizing splits, frame counts, class
-    cardinalities, and repeat-factor statistics.
-    """
     if split_mode not in ("official", "ratio"):
         raise ValueError(f"Unsupported split_mode '{split_mode}'. Expected 'official' or 'ratio'.")
     if train_stride < 1 or val_stride < 1 or test_stride < 1:
@@ -332,7 +296,6 @@ def prepare_visdrone_vid_dataset(
             if not frames:
                 continue
 
-            # Read resolution once from the first frame; verify per-frame only when writing masked images
             first_img = cv2.imread(str(frames[0][1]))
             if first_img is None:
                 raise RuntimeError(f"Could not read frame: {frames[0][1]}")
@@ -384,7 +347,6 @@ def prepare_visdrone_vid_dataset(
 
                 dst_lbl.write_text("\n".join(yolo_lines), encoding="utf-8")
 
-    # Compute repeat-factor oversampling manifest for train split
     train_repeats, class_repeat_map = compute_repeat_factors(
         train_frame_class_sets,
         freq_threshold=repeat_threshold,
