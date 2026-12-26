@@ -36,6 +36,7 @@ object_dectection_tracking/
 │       └── visdrone_custom.mp4    # Video nguồn 1080p, 30 FPS, 5,746 frame (không đẩy .mp4 lên Git)
 ├── docs/
 │   ├── admin/                     # Tài liệu tham khảo / quản trị
+│   ├── cvat/                      # Hướng dẫn tắt/bật & sao lưu CVAT Docker không mất dữ liệu (README.md)
 │   ├── papers/
 │   │   ├── Detection/             # 11 bài báo PDF (01–11: Detection, VOD, UAV Benchmarks)
 │   │   ├── Tracking/              # 7 bài báo PDF (12–18: Kalman Filter, SORT..BoT-SORT, HOTA)
@@ -68,6 +69,7 @@ object_dectection_tracking/
 
 - **Báo cáo tiến độ Tuần 1 (chạy thử baseline YOLO11m trên `visdrone_custom.mp4`):** [week_1_report.md](docs/report/week_1_report.md)
 - **Báo cáo tiến độ Tuần 2 (pipeline CVAT, tiến độ GT 6 lớp & chống Data Leakage — WIP):** [week_2_report.md](docs/report/week_2_report.md)
+- **Hướng dẫn tắt / bật & sao lưu CVAT Docker không mất dữ liệu:** [docs/cvat/README.md](docs/cvat/README.md)
 - **Quy ước gán nhãn 6 lớp & chia 70/10/20 cho `visdrone_custom.mp4`:** [labeling_guidelines_custom.md](docs/report/Detection/labeling_guidelines_custom.md) và [visdrone_custom.yaml](configs/visdrone_custom.yaml)
 - **Tổng quan tham số & thước đo từ 18 bài báo khoa học:** [docs/papers/README.md](docs/papers/README.md) · [references.md](docs/papers/references.md) · [papers_summary.md](docs/papers/papers_summary.md)
 - **Chuyên đề Kalman Filter & giải pháp truy vết giữ ID (`#1 → #1`):** [kalman_filter_and_mot.md](docs/report/Tracking/kalman_filter_and_mot.md)

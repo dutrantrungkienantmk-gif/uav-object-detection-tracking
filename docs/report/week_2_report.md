@@ -50,7 +50,7 @@ flowchart LR
     F -. "Active Learning (--custom-weights)" .-> D
 ```
 
-- **Tích hợp lưu trữ an toàn:** Thư mục `.cvat/` đã được đưa vào `.gitignore` (tránh đẩy mã nguồn CVAT lên repo). Toàn bộ dữ liệu gán nhãn nằm bền vững trong Docker Named Volumes (`cvat_cvat_db`, `cvat_cvat_data`), đảm bảo tắt/mở Docker không mất dữ liệu (trừ khi chạy lệnh xóa volume `-v`), đồng thời được backup thêm bản JSON cục bộ tại `data/processed/visdrone_custom/cvat_backups/`.
+- **Tích hợp lưu trữ an toàn:** Thư mục `.cvat/` đã được đưa vào `.gitignore` (tránh đẩy mã nguồn CVAT lên repo). Toàn bộ dữ liệu gán nhãn nằm bền vững trong Docker Named Volumes (`cvat_cvat_db`, `cvat_cvat_data`), đảm bảo tắt/mở Docker không mất dữ liệu (xem quy trình chi tiết tại [docs/cvat/README.md](../cvat/README.md)), đồng thời được backup thêm bản JSON cục bộ tại `data/processed/visdrone_custom/cvat_backups/`.
 - **Minh họa kiểm thử hộp bao đầu tiên:** [outputs/gt_preview/frame_0001_gt.jpg](../../outputs/gt_preview/frame_0001_gt.jpg).
 
 ---
