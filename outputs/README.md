@@ -23,7 +23,7 @@ Thư mục này lưu trữ kết quả thực nghiệm (suy luận baseline, ch�
   - `eval/v3_val60/summary.json` & `eval/v3_val60_conf035/summary.json`: Vòng 3 trên `60` ảnh chuẩn (`mAP@50 = 0.8171` — kỷ lục mới, `bicycle = 0.7143`).
   - `eval/v3_pier15/summary.json` & `eval/v3_pier15_conf035/summary.json`: Vòng 3 trên `15` ảnh cuối cầu cảng (`F1 = 0.8344`, `boat AP@50 = 0.8063`, `Recall = 77.1%`).
   - `eval/v3_val75/summary.json`: Vòng 3 tổng hợp `75` ảnh val (`conf = 0.25`).
-  - **`eval/v3_gt_vs_pred_val75/`**: bộ **75 ảnh đối chiếu trực quan `GT vs Dự đoán`** (`gt_vs_pred/`), `per_frame.csv` và `summary.json` có độ lệch pixel (`Mean IoU = 0.7709`, lệch tâm trung vị `2.45 px`, `BBox MAE = 3.46 px`).
+  - **`eval/v3_gt_vs_pred_val75/`**: bộ **75 ảnh đối chiếu trực quan `GT vs Dự đoán`** (`gt_vs_pred/`), báo cáo tóm tắt có chú thích ([summary.md](eval/v3_gt_vs_pred_val75/summary.md)), `per_frame.csv` và `summary.json` có độ lệch pixel (`Mean IoU = 0.7709`, lệch tâm trung vị `2.45 px`, `BBox MAE = 3.46 px`).
   - Xem báo cáo phân tích đầy đủ tại [docs/report/Detection/baseline_and_v1_custom.md](../docs/report/Detection/baseline_and_v1_custom.md).
 - **`outputs/gt_preview/`** *(Tuần 2 — ảnh xem trước hộp bao GT mẫu `frame_0001_gt.jpg`)*.
 
