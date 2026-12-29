@@ -1,6 +1,6 @@
 # Quy ước Gán nhãn Dữ liệu — `visdrone_custom.mp4` (6 Lớp Chính + `other`)
 
-Tài liệu thống nhất bộ nhãn, quy tắc vẽ bounding box và quy tắc chia tập dữ liệu `70 / 10 / 20` cho video nguồn `data/raw/custom_videos/visdrone_custom.mp4` (`1920×1080`, `30 FPS`, `5,746` frame, `191.53` giây).
+Tài liệu thống nhất bộ nhãn, quy tắc vẽ bounding box và quy tắc chia tập dữ liệu ở mức video (**Video-Level Split** chống rò rỉ dữ liệu) với video huấn luyện nguồn `data/raw/custom_videos/train/visdrone_custom.mp4` (`1920×1080`, `30 FPS`, `5,746` frame, `191.53` giây).
 
 ---
 
@@ -39,17 +39,14 @@ Nếu gán nhãn theo chuỗi video (khuyến nghị dùng **CVAT** với tính 
 
 ---
 
-## 4. Quy tắc chia tập Train / Validation / Test (`70 / 10 / 20`) cho `visdrone_custom.mp4`
+## 4. Quy tắc chia tập Train / Validation / Test (Video-Level Split — Chống Data Leakage)
 
-Để tránh tuyệt đối rò rỉ khung hình liền kề (*temporal data leakage*) khi chỉ dùng 1 video dài `191.53 giây`:
-- **Không chia ngẫu nhiên theo ảnh**, mà cắt thành **3 đoạn thời gian liền mạch** có **vùng đệm trống `3 giây`** giữa các tập:
+Theo phản hồi chuyên môn từ Giảng viên về **chống rò rỉ dữ liệu bối cảnh (Video-level Data Leakage)**, cấu trúc chuẩn hóa của dự án tách tập theo **từng video độc lập**:
 
-| Tập | Khoảng thời gian | Độ dài | Tỷ lệ | Lưu ý |
-| :--- | :---: | :---: | :---: | :--- |
-| **Train** | `0.0s – 132.0s` | `132.0s` | **~70%** | Đủ cảnh bay cao, dãy xưởng, mặt nước nhiều `boat`, đầu cầu cảng đông `person`/`motorbike` |
-| *(Vùng đệm bỏ trống)* | `132.0s – 135.0s` | `3.0s` | — | Tránh frame cuối Train trùng bối cảnh với frame đầu Val |
-| **Validation** | `135.0s – 152.0s` | `17.0s` | **~10%** | Cầu cảng đông `person`, `boat`, `motorbike`, `bicycle` |
-| *(Vùng đệm bỏ trống)* | `152.0s – 155.0s` | `3.0s` | — | Tránh frame cuối Val trùng bối cảnh với frame đầu Test |
-| **Test** | `155.0s – 191.5s` | `36.5s` | **~20%** | Đủ cả `person`, `boat`, `motorbike`, `bicycle`, nhiều `truck` và cảnh kết |
+| Tập | Vị trí video thô (`data/raw/custom_videos/`) | Vị trí dữ liệu đã xuất (`data/processed/visdrone_custom/`) | Vai trò |
+| :--- | :--- | :--- | :--- |
+| **Train** | `train/visdrone_custom.mp4` | `train/` (**`508` ảnh**, `33.354` box 6 lớp, `66` vùng `ignore`, `gt/gt.txt`) | Nguồn huấn luyện chính (khi chưa có video Val riêng, tách nội bộ `train_splits/bootstrap_v*` có vùng đệm `buffer = 3` để theo dõi hội tụ) |
+| **Validation** | `val/` *(để trống — bổ sung video UAV độc lập)* | `val/` *(để trống `images/`, `labels/`, `gt/`)* | Tinh chỉnh siêu tham số, chọn ngưỡng `conf` & checkpoint `best.pt` với `--mode official` |
+| **Test** | `test/` *(để trống — bổ sung video UAV độc lập)* | `test/` *(để trống `images/`, `labels/`, `gt/`)* | Đánh giá cuối cùng **Zero Data Leakage** (tuyệt đối không đưa vào huấn luyện) |
 
-*(Lưu ý: Nếu đoạn `truck` chủ yếu xuất hiện dày từ `155s` trở đi, khi hoàn tất gán nhãn nên kiểm tra `class_distribution.csv` — nếu `truck` hoặc `bicycle` thiếu mẫu ở tập Train thì có thể đảo vị trí 3 khối thời gian liền mạch, ví dụ lấy `55s–185s` chia lại khối Train/Val/Test miễn vẫn giữ nguyên nguyên tắc mỗi khối liền mạch và có vùng đệm 3 giây).*
+*(Ghi chú lịch sử: Ở bước trích khung ban đầu trên CVAT Tuần 2, `visdrone_custom.mp4` từng được chia thành 3 đoạn thời gian `0–132s` / `135–152s` / `155–191.5s` có vùng đệm `3s` qua 6 Jobs; từ vòng Active Learning `v3_al508` trở đi toàn bộ `508` ảnh của video này được gom thống nhất vào `train/`, giải phóng hoàn toàn `val/` và `test/` cho các video UAV mới độc lập.)*

@@ -133,7 +133,7 @@ def segment_for_time(t_s: float) -> str:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run pretrained YOLO11 inference on a custom video.")
-    parser.add_argument("--video", type=Path, default=Path("data/raw/custom_videos/visdrone_custom.mp4"))
+    parser.add_argument("--video", type=Path, default=Path("data/raw/custom_videos/train/visdrone_custom.mp4"))
     parser.add_argument("--model-key", type=str, default="yolo11m_visdrone")
     parser.add_argument("--model-config", type=Path, default=Path("configs/models.yaml"))
     parser.add_argument("--output-root", type=Path, default=Path("outputs"))

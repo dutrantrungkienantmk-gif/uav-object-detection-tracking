@@ -31,9 +31,11 @@ object_dectection_tracking/
 │   ├── train_yolo11m_vid.yaml     # Cấu hình tham khảo cho bước huấn luyện sau này
 │   └── visdrone_vid.yaml          # Template chuẩn VisDrone-VID 10 lớp
 ├── data/
-│   ├── README.md                  # Mô tả dữ liệu nguồn & quy tắc chia 70/10/20
+│   ├── README.md                  # Mô tả dữ liệu nguồn & cấu trúc chia mức video (Video-Level Split)
 │   └── raw/custom_videos/
-│       └── visdrone_custom.mp4    # Video nguồn 1080p, 30 FPS, 5,746 frame (không đẩy .mp4 lên Git)
+│       ├── train/                 # visdrone_custom.mp4 (1080p, 30 FPS, 5,746 frame; 508 ảnh GT trong processed/train/)
+│       ├── val/                   # Trống — nơi đặt video UAV độc lập cho tập Validation
+│       └── test/                  # Trống — nơi đặt video UAV độc lập cho tập Test cuối cùng (chống Data Leakage)
 ├── docs/
 │   ├── admin/                     # Tài liệu tham khảo / quản trị
 │   ├── cvat/                      # Hướng dẫn tắt/bật & sao lưu CVAT Docker không mất dữ liệu (README.md)
@@ -72,7 +74,7 @@ object_dectection_tracking/
 - **Báo cáo tiến độ Tuần 3 (đang phát triển trên nhánh `feature/week_3` — Baseline 6 lớp, Fine-tune `v1 → v2_tuned → v3_al508` & test độc lập `Video1.mp4`):** [week_3_report.md (nhánh `feature/week_3`)](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/blob/feature/week_3/docs/report/week_3_report.md)
 - **Báo cáo chấm điểm Baseline 4K (`VisDrone2019-VID` `uav0000268_05773_v`):** [baseline_yolo11m_4k.md](docs/report/Detection/baseline_yolo11m_4k.md)
 - **Hướng dẫn tắt / bật & sao lưu CVAT Docker không mất dữ liệu:** [docs/cvat/README.md](docs/cvat/README.md)
-- **Quy ước gán nhãn 6 lớp & chia 70/10/20 cho `visdrone_custom.mp4`:** [labeling_guidelines_custom.md](docs/report/Detection/labeling_guidelines_custom.md) và [visdrone_custom.yaml](configs/visdrone_custom.yaml)
+- **Quy ước gán nhãn 6 lớp & cấu trúc chia mức video (`train` / `val` / `test`):** [labeling_guidelines_custom.md](docs/report/Detection/labeling_guidelines_custom.md) và [visdrone_custom.yaml](configs/visdrone_custom.yaml)
 - **Tổng quan tham số & thước đo từ 18 bài báo khoa học:** [docs/papers/README.md](docs/papers/README.md) · [references.md](docs/papers/references.md) · [papers_summary.md](docs/papers/papers_summary.md)
 - **Chuyên đề Kalman Filter & giải pháp truy vết giữ ID (`#1 → #1`):** [kalman_filter_and_mot.md](docs/report/Tracking/kalman_filter_and_mot.md)
 - **Quy ước thực nghiệm & hệ thống chỉ số đánh giá (Detection + MOT + Hiệu năng):** [experiment_protocol_and_metrics.md](docs/report/experiment_protocol_and_metrics.md) và [eval.yaml](configs/eval.yaml)
