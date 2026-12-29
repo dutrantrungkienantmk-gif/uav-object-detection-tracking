@@ -2,7 +2,7 @@
 
 Dự án xây dựng, chuẩn hóa dữ liệu và đánh giá hệ thống **Phát hiện và Truy vết đa đối tượng trên video từ Drone/UAV (UAV Video Object Detection & Multi-Object Tracking)**, hướng tới khả năng phát hiện chính xác đối tượng góc nhìn từ trên cao và duy trì nhất quán định danh ID (`#1 → #1`) xuyên suốt video bằng **Kalman Filter** và các thuật toán bám vết hiện đại (`BoT-SORT`, `ByteTrack`, `OC-SORT`).
 
-> **Trạng thái hiện tại:** Đã hoàn thiện và merge **Tuần 2 (`feature/week_2`)** vào `main` (`508` khung hình Ground Truth 6 lớp sạch, `33.354` box, `0` trùng lặp). Hiện đang phát triển **Tuần 3** trên nhánh **`feature/week_3`** — đã hoàn tất chấm 2 mốc Baseline, huấn luyện Fine-tune Detection 3 vòng (`v1 → v2_tuned → v3_al508`), định lượng biến đổi trọng số và kiểm thử tổng quát hóa trên video độc lập `Video1.mp4`; bước kế tiếp là **Multi-Object Tracking (`BoT-SORT`/`ByteTrack`)** và chấm điểm Test độc lập chống Data Leakage.
+> **Trạng thái hiện tại:** Đã hoàn thiện và merge **Tuần 2 (`feature/week_2`)** vào `main` (`508` khung hình Ground Truth 6 lớp sạch, `33.354` box, `0` trùng lặp). Hiện đang phát triển **Tuần 3** trên nhánh **`feature/week_3`** — đã hoàn tất 2 mốc Baseline, 3 vòng Fine-tune Detection (`v1 → v2_tuned → v3_al508`), kiểm thử độc lập `Video1.mp4`, chuẩn hóa cấu trúc **Video-Level Split `19` video (`69.9% / 10.0% / 20.1%`)**, trích `81` ảnh `val/` + `151` ảnh `test/` và kiểm định đa vòng 4 Job `val/` trên CVAT (`8,205` box sạch + `52` vùng `ignore`); bước kế tiếp là xuất `val/`, làm `test/` độc lập và chấm **Multi-Object Tracking (`BoT-SORT`/`ByteTrack`)**.
 
 ---
 

@@ -77,7 +77,34 @@ Mở rộng dữ liệu Active Learning lên đủ `508` khung hình (`418` ản
 
 ---
 
-## 5. Bước tiếp theo trong nhánh `feature/week_3`
+## 5. Nhật ký cập nhật ngày 29/12/2026 (Chuẩn hóa Video-Level Split & Chuẩn bị Validation độc lập)
 
-1. **Triển khai & đánh giá Multi-Object Tracking:** chạy `v3_al508/weights/best.pt` (`conf = 0.35`) kết hợp **BoT-SORT (CMC)** và **ByteTrack** trên `visdrone_custom.mp4` và `Video1.mp4`, xuất video giữ ID (`#1 → #1`) và chấm bộ thước đo MOT (`HOTA`, `MOTA`, `IDF1`, `IDSW`) trên `gt/gt.txt`.
-2. **Hoàn thiện bộ Validation & Test độc lập chống Data Leakage:** Đưa các video UAV độc lập vào 2 thư mục trống `data/raw/custom_videos/val/` và `data/raw/custom_videos/test/`, trích khung bằng `tools/extract_custom_frames.py --split val|test` và gán nhãn Ground Truth (chỉ dùng để đánh giá, tuyệt đối không đưa vào `train/`) để chốt bảng so sánh cuối cùng chuẩn học thuật `Baseline → v1 → v2_tuned → v3_al508`.
+- **Đồng bộ & làm sạch kho mã nguồn (cả `main` và `feature/week_3`):**
+  - Cập nhật trạng thái Tuần 3 lên nhánh `main` (`README.md`, `data/README.md`, `weights/README.md`).
+  - Xóa sạch toàn bộ comment/docstring dài dòng trong `configs/*.yaml`, `tools/*.py`, `.gitignore`, `requirements.txt` (`0` comment, `0` docstring, `pytest` `12/12` passed).
+- **Áp dụng cấu trúc chia tập ở mức video / địa điểm (Video-Level Split — chống Data Leakage 100%):**
+  - Gom toàn bộ `508` ảnh GT sạch của `visdrone_custom.mp4` (`33,354` box 6 lớp, `66` vùng `ignore`, `gt/gt.txt` hợp nhất) vào `data/processed/visdrone_custom/train/` và đồng bộ lại toàn bộ đường dẫn trong `train_splits/` cùng `configs/train_visdrone_custom_v3.yaml`.
+  - Nâng cấp [tools/extract_custom_frames.py](../../tools/extract_custom_frames.py) hỗ trợ `--split {train,val,test}` để trích khung từng video độc lập không trùng tên file.
+  - Rà soát trực quan toàn bộ **18 video UAV mới** kết hợp `visdrone_custom.mp4` (**19 video, `593.8s`**), phát hiện và giữ nguyên **5 cặp trùng địa điểm** (`01+17`, `03+10`, `04+07`, `05+06`, `16+18`) trong cùng một phân tập, phân bổ sát chuẩn **`69.9% / 10.0% / 20.1%`**:
+    - **`train/` (`11` video, `415.4s`, `69.9%`):** `visdrone_custom.mp4` (`508` ảnh GT) + `01, 03, 08, 09, 10, 11, 12, 13, 14, 17`.
+    - **`val/` (`4` video độc lập, `59.2s`, `10.0%`):** `04_Video14s`, `05_Video15s`, `06_Video15s`, `07_Video16s` — đã trích **`81` ảnh** (`20 / 20 / 21 / 20`).
+    - **`test/` (`4` video độc lập, `119.2s`, `20.1%`):** `02_Video10s`, `15_Video31s`, `16_Video34s`, `18_Video44s` — đã trích **`151` ảnh** (`20 / 39 / 43 / 49`).
+- **Gán nhãn & kiểm định đa vòng bộ Validation độc lập (`81` ảnh trên CVAT):**
+  - Tạo 4 Task Validation độc lập (`Task #8..#11` / `Job #27..#30`), chạy pre-label Hybrid cắt lát 2×2 (`yolo11m_visdrone` + `v3_al508` + `COCO`, tắt hoàn toàn nội suy khung ảo), tự soi thumbnail và phóng to để xóa sạch box giả (bóng nước, xe đẩy sắt, vũng cát, ghế/dù bãi biển, tàu nhận nhầm thành xe tải) và khoanh gọn vùng `ignore` cho đám đông `< 12×12 px`.
+  - Kết quả QA cuối ngày (`checkpoint_20261229_2227` — đã sao lưu đủ JSON 10 Job + dump PostgreSQL `1.83 MB`):
+
+| Job CVAT | Video (`số ảnh`) | Box 6 lớp | Vùng `ignore` | QA (`dead / gaps / oob / in_ign / dup60`) |
+| :--- | :--- | :--- | :---: | :---: |
+| **Job #27** | `val_04_Video14s` (`20`) | `1,948` person, `9` motorbike, `2` boat | `20` | `0 / 0 / 0 / 0 / 0` |
+| **Job #28** | `val_05_Video15s` (`20`) | `847` person, `1,000` boat | `0` | `0 / 0 / 0 / 0 / 0` |
+| **Job #29** | `val_06_Video15s` (`21`) | `750` boat, `148` person, `28` truck | `6` | `0 / 0 / 0 / 0 / 0` |
+| **Job #30** | `val_07_Video16s` (`20`) | `3,473` person | `26` | `0 / 0 / 0 / 0 / 0` |
+| **Tổng `val/`** | **`81` ảnh độc lập** | **`8,205` box 6 lớp** | **`52`** | **Sạch 100% lỗi kỹ thuật** |
+
+---
+
+## 6. Kế hoạch tiếp tục vào phiên sau trên nhánh `feature/week_3`
+
+1. **Chốt & xuất bộ Validation độc lập (`81` ảnh):** Lướt nhanh `Job #27..#30` trên CVAT theo nguyên tắc **bỏ qua các vật quá mờ/khó phân biệt**, sau đó xuất `val/labels/*.txt`, `val/ignore_regions.json`, `val/gt/gt.txt` và chấm so sánh `Baseline → v1 → v2_tuned → v3_al508` trên `val/` độc lập.
+2. **Hoàn thiện bộ Test độc lập (`151` ảnh — `02, 15, 16, 18`):** Tạo 4 Task Test trên CVAT, chạy cùng quy trình pre-label Hybrid lọc kỹ vật mờ + tự kiểm tra đa vòng để chốt bảng đánh giá **Zero Data Leakage**.
+3. **Triển khai & đánh giá Multi-Object Tracking:** Chạy trọng số tốt nhất kết hợp **BoT-SORT (CMC)** và **ByteTrack** trên `visdrone_custom.mp4` và tập Test độc lập, chấm trọn bộ thước đo MOT (`HOTA`, `MOTA`, `IDF1`, `IDSW`, `FPS_e2e`) trước khi merge `feature/week_3` vào `main`.
