@@ -17,12 +17,12 @@ import yaml
 
 
 CLASS_COLORS_BGR = {
-    0: (94, 197, 34),    # person
-    1: (212, 182, 6),    # boat
-    2: (249, 121, 232),  # motorbike
-    3: (248, 189, 56),   # bicycle
-    4: (22, 115, 249),   # truck
-    5: (68, 68, 239),    # car
+    0: (94, 197, 34),
+    1: (212, 182, 6),
+    2: (249, 121, 232),
+    3: (248, 189, 56),
+    4: (22, 115, 249),
+    5: (68, 68, 239),
 }
 
 
@@ -39,7 +39,6 @@ def _interpolate_track_boxes(
     start_frame: int,
     stop_frame: int,
 ) -> Dict[int, Tuple[List[float], bool]]:
-    """Interpolate CVAT track rectangles across [start_frame, stop_frame], respecting `outside`."""
     shapes = sorted(track.get("shapes", []), key=lambda s: int(s["frame"]))
     if not shapes:
         return {}
@@ -305,7 +304,6 @@ def main() -> None:
         labels_dir.mkdir(parents=True, exist_ok=True)
         gt_dir.mkdir(parents=True, exist_ok=True)
 
-        # Clean stale .txt files before writing fresh export
         for old_txt in labels_dir.glob("*.txt"):
             old_txt.unlink()
 
@@ -441,7 +439,6 @@ def main() -> None:
                 }
             )
 
-        # Write YOLO .txt labels, MOT gt.txt, ignore_regions.json, and check duplicate same-class pairs
         mot_lines: List[str] = []
         ignore_export: Dict[str, List[dict]] = {}
         zero_box_frames: List[str] = []
@@ -461,7 +458,6 @@ def main() -> None:
             if not boxes:
                 zero_box_frames.append(img_path.name)
 
-            # High-IoU same-class duplicate diagnostic
             for i in range(len(boxes)):
                 for k in range(i + 1, len(boxes)):
                     if boxes[i]["class_id"] == boxes[k]["class_id"]:
@@ -503,7 +499,6 @@ def main() -> None:
         (gt_dir / "gt.txt").write_text(("\n".join(mot_lines) + "\n") if mot_lines else "", encoding="utf-8")
         (split_dir / "ignore_regions.json").write_text(json.dumps(ignore_export, indent=2), encoding="utf-8")
 
-        # Render QA preview images directly from exported YOLO .txt files
         qa_preview_files: List[str] = []
         if args.qa_previews > 0 and frames_meta:
             qa_dir = args.output_root / "qa_previews"

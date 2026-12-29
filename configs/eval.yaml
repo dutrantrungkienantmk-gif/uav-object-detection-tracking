@@ -1,19 +1,14 @@
-# Evaluation configuration for UAV Video Object Detection & Multi-Object Tracking
-# Aligned with scientific benchmarks (COCO, VisDrone-VID/MOT, UAVDT, HOTA, CLEAR-MOT).
-
 evaluation:
-  # --- Detection protocol ---
   iou_thresholds: [0.50, 0.75]
   coco_iou_range: [0.50, 0.95, 0.05]
-  conf_threshold: 0.25             # Operating point for P/R/F1, Cardinality, error taxonomy, demo video
-  map_conf_threshold: 0.001        # Full ranked PR curve threshold for AP/mAP (COCO/VisDrone standard)
+  conf_threshold: 0.25
+  map_conf_threshold: 0.001
   nms_iou_threshold: 0.45
-  max_det: 500                     # VisDrone dense-scene standard (AR@500)
-  small_object_max_area: 1024      # < 32x32 px (COCO small object threshold)
-  medium_object_max_area: 9216     # 32x32 to 96x96 px
-  matching_strategy: "greedy_conf" # options: greedy_conf, hungarian
+  max_det: 500
+  small_object_max_area: 1024
+  medium_object_max_area: 9216
+  matching_strategy: "greedy_conf"
 
-  # --- Detection metrics (Group A) ---
   metrics:
     - iou
     - mean_iou_tp
@@ -40,7 +35,6 @@ evaluation:
     - map_50_95
     - ar_500
 
-  # --- Multi-Object Tracking & ID consistency metrics (Group B: HOTA + CLEAR-MOT + IDF1) ---
   tracking_metrics:
     - hota
     - deta
@@ -58,7 +52,6 @@ evaluation:
     - ml
     - faf
 
-  # --- Runtime & model complexity metrics (Group C) ---
   efficiency_metrics:
     - fps_det
     - fps_trk

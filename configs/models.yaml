@@ -1,5 +1,3 @@
-# Pretrained YOLO11 model configurations for UAV Video Object Detection
-
 default_model: yolo11m_visdrone
 
 models:
@@ -9,9 +7,9 @@ models:
     dataset_trained: "VisDrone"
     num_classes: 11
     eval_class_ids: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-    ignore_class_ids: [10]  # 10: 'others' (excluded in standard VisDrone 10-class eval)
+    ignore_class_ids: [10]
     params_m: 20.06
-    imgsz: 1280  # trained at 1280 (train_args in checkpoint); use --imgsz 640 only for speed tests
+    imgsz: 1280
     conf_threshold: 0.25
     iou_threshold: 0.45
     device: 0
@@ -22,9 +20,9 @@ models:
     dataset_trained: "VisDrone"
     num_classes: 11
     eval_class_ids: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-    ignore_class_ids: [10]  # 10: 'others'
+    ignore_class_ids: [10]
     params_m: 2.59
-    imgsz: 1280  # trained at 1280 (train_args in checkpoint)
+    imgsz: 1280
     conf_threshold: 0.25
     iou_threshold: 0.45
     device: 0
