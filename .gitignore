@@ -21,6 +21,13 @@ Thumbs.db
 # Raw 4K image sequences (>1 GB, hosted on HuggingFace) & generated processed dataset copies
 data/raw/**/sequences/
 data/processed/
+data/annotations/cvat_backups/
+.cvat/
+
+# Heavy trained weights & batch mosaic previews in outputs/train/ (pretrained weights stay tracked in weights/pretrained/)
+outputs/train/**/weights/*.pt
+outputs/train/**/train_batch*.jpg
+outputs/train/**/val_batch*.jpg
 
 # Heavy video & compiled engine binaries exceeding GitHub 100 MB single-file limit
 *.mp4

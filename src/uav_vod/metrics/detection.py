@@ -1,14 +1,3 @@
-"""Object detection evaluation metrics and error diagnostics for UAV videos.
-
-Computes:
-- IoU (Intersection over Union) & Mean IoU over matched TPs
-- TP, FP, FN, Precision, Recall, F1-Score (FS)
-- GT Object Cardinality, Predicted Cardinality, Cardinality Error (MAE)
-- Detailed FP error taxonomy: background, localization, class confusion, duplicate
-- Detailed FN scale breakdown: small (<32^2 px), medium (32^2..96^2), large (>=96^2)
-- AP@0.50 (per-class, overall mAP@0.50, and small-object AP_S@0.50)
-"""
-
 from __future__ import annotations
 
 from collections import Counter, defaultdict
@@ -17,12 +6,11 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 import numpy as np
 
-SMALL_AREA_MAX = 32.0 * 32.0    # 1,024 px^2 (COCO / VisDrone small-object definition)
-MEDIUM_AREA_MAX = 96.0 * 96.0   # 9,216 px^2
+SMALL_AREA_MAX = 32.0 * 32.0
+MEDIUM_AREA_MAX = 96.0 * 96.0
 
 
 def box_areas(boxes: np.ndarray) -> np.ndarray:
-    """Compute areas of boxes in [x1, y1, x2, y2] format."""
     if len(boxes) == 0:
         return np.zeros((0,), dtype=np.float32)
     w = np.clip(boxes[:, 2] - boxes[:, 0], a_min=0.0, a_max=None)
@@ -31,7 +19,6 @@ def box_areas(boxes: np.ndarray) -> np.ndarray:
 
 
 def box_iou_matrix(boxes_a: np.ndarray, boxes_b: np.ndarray) -> np.ndarray:
-    """Vectorized pairwise IoU matrix of shape (len(boxes_a), len(boxes_b))."""
     if len(boxes_a) == 0 or len(boxes_b) == 0:
         return np.zeros((len(boxes_a), len(boxes_b)), dtype=np.float32)
 
@@ -54,7 +41,6 @@ def box_iou_matrix(boxes_a: np.ndarray, boxes_b: np.ndarray) -> np.ndarray:
 
 
 def box_ioa_matrix(pred_boxes: np.ndarray, region_boxes: np.ndarray) -> np.ndarray:
-    """Intersection over Prediction Area (IoA) used for VisDrone ignored regions."""
     if len(pred_boxes) == 0 or len(region_boxes) == 0:
         return np.zeros((len(pred_boxes), len(region_boxes)), dtype=np.float32)
 
@@ -73,8 +59,6 @@ def box_ioa_matrix(pred_boxes: np.ndarray, region_boxes: np.ndarray) -> np.ndarr
 
 @dataclass
 class FrameEvalResult:
-    """Per-frame evaluation metrics and detailed match statuses for visualization."""
-
     frame_id: int
     gt_cardinality: int
     pred_cardinality: int
@@ -88,22 +72,19 @@ class FrameEvalResult:
     recall: float
     f1_score: float
 
-    # FP breakdown
     fp_background: int = 0
     fp_localization: int = 0
     fp_class_confusion: int = 0
     fp_duplicate: int = 0
 
-    # FN scale breakdown
     fn_small: int = 0
     fn_medium: int = 0
     fn_large: int = 0
 
-    # Per-prediction & per-GT arrays aligned with input arrays
     pred_statuses: List[str] = field(default_factory=list)
     pred_matched_ious: List[float] = field(default_factory=list)
     gt_matched: np.ndarray = field(default_factory=lambda: np.zeros((0,), dtype=bool))
-    confusion_pairs: List[Tuple[int, int]] = field(default_factory=list)  # (pred_cls, gt_cls)
+    confusion_pairs: List[Tuple[int, int]] = field(default_factory=list)
     tp_ious: List[float] = field(default_factory=list)
 
 
@@ -120,7 +101,6 @@ def evaluate_frame(
     ignore_region_ioa_threshold: float = 0.50,
     loc_iou_min: float = 0.10,
 ) -> FrameEvalResult:
-    """Evaluate predictions against ground truth on a single frame (greedy by confidence)."""
     pred_boxes = np.asarray(pred_boxes, dtype=np.float32).reshape(-1, 4)
     pred_classes = np.asarray(pred_classes, dtype=np.int64).reshape(-1)
     pred_scores = np.asarray(pred_scores, dtype=np.float32).reshape(-1)
@@ -158,7 +138,6 @@ def evaluate_frame(
             ignored_preds += 1
             continue
 
-        # 1. Try matching an unmatched same-class GT
         best_gt = -1
         best_iou = 0.0
         if n_gt > 0:
@@ -177,13 +156,11 @@ def evaluate_frame(
             pred_matched_ious[idx] = best_iou
             continue
 
-        # 2. VisDrone ignored-region check (do not penalize FP inside ignored regions)
         if ioa_ign.shape[1] > 0 and float(np.max(ioa_ign[idx])) >= ignore_region_ioa_threshold:
             pred_statuses[idx] = "ignored"
             ignored_preds += 1
             continue
 
-        # 3. Otherwise it is an FP — diagnose exact FP subtype
         fp += 1
         max_any_iou = float(np.max(iou_mat[idx])) if n_gt > 0 else 0.0
         pred_matched_ious[idx] = max_any_iou
@@ -215,7 +192,6 @@ def evaluate_frame(
             fp_bg += 1
             pred_statuses[idx] = "fp_bg"
 
-    # 4. Missed GTs (FN) categorized by object scale
     fn = int(n_gt - tp)
     fn_small = fn_medium = fn_large = 0
     if fn > 0:
@@ -260,7 +236,6 @@ def evaluate_frame(
 
 
 def compute_ap(tp_flags: Sequence[int], scores: Sequence[float], num_gt: int) -> float:
-    """Compute Average Precision using all-point monotonic precision interpolation."""
     if num_gt <= 0:
         return float("nan")
     if len(scores) == 0:
@@ -286,8 +261,6 @@ def compute_ap(tp_flags: Sequence[int], scores: Sequence[float], num_gt: int) ->
 
 
 class VideoEvaluationAccumulator:
-    """Accumulates frame-level detections across a video sequence for dataset-level metrics."""
-
     def __init__(self, class_names: Sequence[str], iou_threshold: float = 0.50) -> None:
         self.class_names = list(class_names)
         self.iou_threshold = iou_threshold
@@ -311,13 +284,11 @@ class VideoEvaluationAccumulator:
         gt_boxes: np.ndarray,
         gt_classes: np.ndarray,
     ) -> None:
-        """Record one evaluated frame into sequence-wide accumulators."""
         self.frame_results.append(res)
         self.all_tp_ious.extend(res.tp_ious)
         for pair in res.confusion_pairs:
             self.confusion_counter[pair] += 1
 
-        # Per-class GT counts & small-object GT counts
         areas = box_areas(gt_boxes)
         small_mask = areas < SMALL_AREA_MAX
         self.small_gt_total += int(np.sum(small_mask))
@@ -341,7 +312,6 @@ class VideoEvaluationAccumulator:
                 self.cls_fp_count[cls_id] += 1
 
     def summarize(self) -> Dict[str, object]:
-        """Compute full sequence-level metrics dictionary."""
         n_frames = len(self.frame_results)
         total_gt = sum(r.gt_cardinality for r in self.frame_results)
         total_pred = sum(r.pred_cardinality for r in self.frame_results)
