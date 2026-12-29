@@ -1,0 +1,127 @@
+{
+  "num_frames": 60,
+  "iou_threshold": 0.5,
+  "gt_object_cardinality_total": 3922,
+  "gt_object_cardinality_avg_per_frame": 65.37,
+  "pred_cardinality_total": 3404,
+  "cardinality_mae_per_frame": 10.13,
+  "tp": 2740,
+  "fp": 664,
+  "fn": 1182,
+  "ignored_predictions": 0,
+  "mean_iou_tp": 0.7627,
+  "precision": 0.8049,
+  "recall": 0.6986,
+  "f1_score": 0.748,
+  "map50": 0.7562,
+  "small_object_gt_total": 2039,
+  "small_object_tp_total": 1138,
+  "small_object_recall": 0.5581,
+  "fp_breakdown": {
+    "background": 228,
+    "localization": 368,
+    "class_confusion": 61,
+    "duplicate": 7
+  },
+  "fn_scale_breakdown": {
+    "small_lt_32x32": 901,
+    "medium_32x32_to_96x96": 281,
+    "large_ge_96x96": 0
+  },
+  "top_class_confusions": [
+    {
+      "pred_class": "motorbike",
+      "gt_class": "person",
+      "count": 52
+    },
+    {
+      "pred_class": "motorbike",
+      "gt_class": "bicycle",
+      "count": 7
+    },
+    {
+      "pred_class": "person",
+      "gt_class": "motorbike",
+      "count": 2
+    }
+  ],
+  "per_class": {
+    "person": {
+      "gt_cardinality": 1770,
+      "tp": 1010,
+      "fp": 371,
+      "fn": 760,
+      "precision": 0.7314,
+      "recall": 0.5706,
+      "f1_score": 0.6411,
+      "ap50": 0.6442,
+      "ap50_at_operating_conf": 0.5196
+    },
+    "boat": {
+      "gt_cardinality": 971,
+      "tp": 856,
+      "fp": 91,
+      "fn": 115,
+      "precision": 0.9039,
+      "recall": 0.8816,
+      "f1_score": 0.8926,
+      "ap50": 0.8842,
+      "ap50_at_operating_conf": 0.8469
+    },
+    "motorbike": {
+      "gt_cardinality": 1040,
+      "tp": 739,
+      "fp": 200,
+      "fn": 301,
+      "precision": 0.787,
+      "recall": 0.7106,
+      "f1_score": 0.7468,
+      "ap50": 0.7711,
+      "ap50_at_operating_conf": 0.6536
+    },
+    "bicycle": {
+      "gt_cardinality": 7,
+      "tp": 1,
+      "fp": 0,
+      "fn": 6,
+      "precision": 1.0,
+      "recall": 0.1429,
+      "f1_score": 0.25,
+      "ap50": 0.2381,
+      "ap50_at_operating_conf": 0.1429
+    },
+    "truck": {
+      "gt_cardinality": 92,
+      "tp": 92,
+      "fp": 2,
+      "fn": 0,
+      "precision": 0.9787,
+      "recall": 1.0,
+      "f1_score": 0.9892,
+      "ap50": 0.9994,
+      "ap50_at_operating_conf": 0.9994
+    },
+    "car": {
+      "gt_cardinality": 42,
+      "tp": 42,
+      "fp": 0,
+      "fn": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1_score": 1.0,
+      "ap50": 1.0,
+      "ap50_at_operating_conf": 1.0
+    }
+  },
+  "weights": "outputs\\train\\yolo11m_visdrone_custom_v2_tuned_img1280\\weights\\best.pt",
+  "class_map": "custom",
+  "source": "data\\processed\\visdrone_custom\\train_splits\\bootstrap_v1_val.txt",
+  "imgsz": 1280,
+  "conf_operating_point": 0.25,
+  "map_conf_threshold": 0.001,
+  "nms_iou": 0.45,
+  "max_det": 500,
+  "map50_at_operating_conf": 0.6937,
+  "avg_det_ms": 27.04,
+  "fps_det": 37.0
+}

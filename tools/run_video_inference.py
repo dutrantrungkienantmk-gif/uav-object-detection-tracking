@@ -132,9 +132,12 @@ def segment_for_time(t_s: float) -> str:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Run pretrained YOLO11 inference on a custom video.")
+    parser = argparse.ArgumentParser(description="Run pretrained or fine-tuned YOLO11 inference on a custom video.")
     parser.add_argument("--video", type=Path, default=Path("data/raw/custom_videos/visdrone_custom.mp4"))
     parser.add_argument("--model-key", type=str, default="yolo11m_visdrone")
+    parser.add_argument("--weights", type=Path, default=None, help="Optional direct path to a custom trained .pt file")
+    parser.add_argument("--run-label", type=str, default=None, help="Custom model tag for HUD and output folder name")
+    parser.add_argument("--dataset-trained", type=str, default="visdrone_custom", help="Dataset label for summary.json when using --weights")
     parser.add_argument("--model-config", type=Path, default=Path("configs/models.yaml"))
     parser.add_argument("--output-root", type=Path, default=Path("outputs"))
     parser.add_argument("--imgsz", type=int, default=None, help="Override inference imgsz from models.yaml")
@@ -144,7 +147,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--half", action="store_true", help="Use FP16 half precision on CUDA")
     parser.add_argument("--tracker", type=str, default=None, help="Optional Ultralytics tracker yaml (e.g. botsort.yaml)")
     parser.add_argument("--max-frames", type=int, default=0, help="Limit frames processed (0 = full video)")
-    parser.add_argument("--save-video", action="store_true", help="Write annotated demo.mp4")
+    parser.add_argument("--save-video", action="store_true", help="Write annotated demo mp4")
+    parser.add_argument("--video-name", type=str, default=None, help="Output video filename (e.g. train_v2_demo.mp4)")
     parser.add_argument("--sample-interval-sec", type=float, default=20.0, help="Save annotated JPG every N seconds")
     parser.add_argument("--keep-ignored", action="store_true", help="Keep ignore_class_ids (e.g. 'others') in output")
     return parser.parse_args()
@@ -152,12 +156,27 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    cfg = yaml.safe_load(args.model_config.read_text(encoding="utf-8"))
-    if args.model_key not in cfg["models"]:
-        raise KeyError(f"Unknown model key '{args.model_key}'. Available: {list(cfg['models'].keys())}")
+    if args.weights is not None:
+        weights_path = args.weights
+        model_key = args.run_label or (
+            weights_path.parent.parent.name if weights_path.parent.name == "weights" else weights_path.stem
+        )
+        mcfg = {
+            "dataset_trained": args.dataset_trained,
+            "params_m": None,
+            "imgsz": 1280,
+            "conf_threshold": 0.25,
+            "iou_threshold": 0.45,
+            "ignore_class_ids": [],
+        }
+    else:
+        cfg = yaml.safe_load(args.model_config.read_text(encoding="utf-8"))
+        if args.model_key not in cfg["models"]:
+            raise KeyError(f"Unknown model key '{args.model_key}'. Available: {list(cfg['models'].keys())}")
+        mcfg = cfg["models"][args.model_key]
+        weights_path = Path(mcfg["weights"])
+        model_key = args.run_label or args.model_key
 
-    mcfg = cfg["models"][args.model_key]
-    weights_path = Path(mcfg["weights"])
     imgsz = args.imgsz if args.imgsz is not None else int(mcfg.get("imgsz", 640))
     conf = args.conf if args.conf is not None else float(mcfg.get("conf_threshold", 0.25))
     nms_iou = args.nms_iou if args.nms_iou is not None else float(mcfg.get("iou_threshold", 0.45))
@@ -176,13 +195,15 @@ def main() -> None:
     target_frames = min(total_video_frames, args.max_frames) if args.max_frames > 0 else total_video_frames
 
     mode_tag = f"trk_{Path(args.tracker).stem}" if args.tracker else "det"
-    run_tag = f"{args.model_key}_{mode_tag}_img{imgsz}_{args.video.stem}"
+    run_tag = f"{model_key}_{mode_tag}_img{imgsz}_{args.video.stem}"
     run_dir = args.output_root / run_tag
     samples_dir = run_dir / "samples"
     samples_dir.mkdir(parents=True, exist_ok=True)
 
     model = YOLO(str(weights_path))
     names: Dict[int, str] = {int(k): str(v) for k, v in model.names.items()}
+    if mcfg.get("params_m") is None:
+        mcfg["params_m"] = round(sum(p.numel() for p in model.model.parameters()) / 1e6, 2)
 
     dummy = np.zeros((height, width, 3), dtype=np.uint8)
     _ = model.predict(dummy, imgsz=imgsz, conf=conf, iou=nms_iou, max_det=args.max_det, device=device, half=use_half, verbose=False)
@@ -191,7 +212,10 @@ def main() -> None:
 
     video_writer = None
     out_w, out_h = width, height
-    demo_path = run_dir / "demo.mp4"
+    video_filename = args.video_name or (f"{model_key}_demo.mp4" if args.weights is not None else "demo.mp4")
+    if not video_filename.lower().endswith(".mp4"):
+        video_filename += ".mp4"
+    demo_path = run_dir / video_filename
     if args.save_video:
         video_writer, out_w, out_h = create_video_writer(demo_path, fps_video, width, height)
 
@@ -218,7 +242,7 @@ def main() -> None:
     min_det_frame = {"frame_id": 0, "timestamp_s": 0.0, "count": 10**9}
     peak_frame_img = None
 
-    model_label = f"{args.model_key} ({imgsz}px, conf>={conf:.2f})"
+    model_label = f"{model_key} ({imgsz}px, conf>={conf:.2f})"
     t_wall_start = time.perf_counter()
 
     frame_idx = 0
@@ -424,7 +448,7 @@ def main() -> None:
         "video_fps": fps_video,
         "frames_processed": frame_idx,
         "duration_s": round(frame_idx / fps_video, 2),
-        "model_key": args.model_key,
+        "model_key": model_key,
         "weights": str(weights_path),
         "dataset_trained": mcfg.get("dataset_trained"),
         "params_m": mcfg.get("params_m"),

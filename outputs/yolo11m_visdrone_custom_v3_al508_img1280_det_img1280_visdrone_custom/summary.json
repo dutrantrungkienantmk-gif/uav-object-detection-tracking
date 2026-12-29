@@ -1,0 +1,185 @@
+{
+  "run_tag": "yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom",
+  "video": "data\\raw\\custom_videos\\visdrone_custom.mp4",
+  "resolution": "1920x1080",
+  "video_fps": 30.0,
+  "frames_processed": 5746,
+  "duration_s": 191.53,
+  "model_key": "yolo11m_visdrone_custom_v3_al508_img1280",
+  "weights": "D:\\object_dectection_tracking\\outputs\\train\\yolo11m_visdrone_custom_v3_al508_img1280\\weights\\best.pt",
+  "dataset_trained": "visdrone_custom",
+  "params_m": 20.06,
+  "imgsz": 1280,
+  "conf_threshold": 0.25,
+  "nms_iou": 0.45,
+  "max_det": 500,
+  "half_fp16": true,
+  "tracker": null,
+  "keep_ignored_classes": false,
+  "ignored_class_ids_filtered": [],
+  "ignored_detections_filtered": 0,
+  "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "total_detections": 412250,
+  "avg_detections_per_frame": 71.75,
+  "median_detections_per_frame": 77.0,
+  "p95_detections_per_frame": 120.0,
+  "max_det_frame": {
+    "frame_id": 5168,
+    "timestamp_s": 172.23,
+    "count": 145
+  },
+  "min_det_frame": {
+    "frame_id": 1406,
+    "timestamp_s": 46.83,
+    "count": 16
+  },
+  "frames_with_zero_detections": 0,
+  "unique_track_ids": null,
+  "scale_distribution": {
+    "small_lt32": {
+      "count": 222329,
+      "share_pct": 53.93
+    },
+    "medium_32_96": {
+      "count": 168583,
+      "share_pct": 40.89
+    },
+    "large_ge96": {
+      "count": 21338,
+      "share_pct": 5.18
+    }
+  },
+  "per_class": {
+    "person": {
+      "class_id": 0,
+      "count": 187669,
+      "share_pct": 45.52,
+      "avg_per_frame": 32.66,
+      "mean_conf": 0.5706
+    },
+    "motorbike": {
+      "class_id": 2,
+      "count": 126023,
+      "share_pct": 30.57,
+      "avg_per_frame": 21.93,
+      "mean_conf": 0.6125
+    },
+    "boat": {
+      "class_id": 1,
+      "count": 81916,
+      "share_pct": 19.87,
+      "avg_per_frame": 14.26,
+      "mean_conf": 0.7388
+    },
+    "truck": {
+      "class_id": 4,
+      "count": 13538,
+      "share_pct": 3.28,
+      "avg_per_frame": 2.36,
+      "mean_conf": 0.7016
+    },
+    "car": {
+      "class_id": 5,
+      "count": 2765,
+      "share_pct": 0.67,
+      "avg_per_frame": 0.48,
+      "mean_conf": 0.7067
+    },
+    "bicycle": {
+      "class_id": 3,
+      "count": 339,
+      "share_pct": 0.08,
+      "avg_per_frame": 0.06,
+      "mean_conf": 0.5769
+    }
+  },
+  "segments": {
+    "train_0_132s": {
+      "frames": 3961,
+      "total_detections": 246412,
+      "avg_detections_per_frame": 62.21,
+      "top_classes": {
+        "person": 103446,
+        "boat": 65376,
+        "motorbike": 63594,
+        "truck": 11690,
+        "car": 1967,
+        "bicycle": 339
+      }
+    },
+    "buffer_132_135s": {
+      "frames": 89,
+      "total_detections": 7759,
+      "avg_detections_per_frame": 87.18,
+      "top_classes": {
+        "person": 3940,
+        "motorbike": 2353,
+        "boat": 1407,
+        "truck": 59
+      }
+    },
+    "val_135_152s": {
+      "frames": 511,
+      "total_detections": 56100,
+      "avg_detections_per_frame": 109.78,
+      "top_classes": {
+        "person": 35129,
+        "motorbike": 15846,
+        "boat": 5056,
+        "truck": 69
+      }
+    },
+    "buffer_152_155s": {
+      "frames": 89,
+      "total_detections": 9542,
+      "avg_detections_per_frame": 107.21,
+      "top_classes": {
+        "person": 6032,
+        "motorbike": 2843,
+        "boat": 593,
+        "truck": 74
+      }
+    },
+    "test_155_end": {
+      "frames": 1096,
+      "total_detections": 92437,
+      "avg_detections_per_frame": 84.34,
+      "top_classes": {
+        "motorbike": 41387,
+        "person": 39122,
+        "boat": 9484,
+        "truck": 1646,
+        "car": 798
+      }
+    }
+  },
+  "avg_det_ms": 23.93,
+  "fps_det": 41.8,
+  "avg_e2e_ms": 37.59,
+  "fps_e2e": 26.6,
+  "wall_time_s": 216.63,
+  "artifacts": {
+    "demo_video": "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\train_v3_demo.mp4",
+    "per_frame_csv": "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\per_frame.csv",
+    "samples_dir": "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\samples",
+    "sample_images": [
+      "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\samples\\sample_f0001_t000s_n33.jpg",
+      "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\samples\\sample_f0301_t010s_n30.jpg",
+      "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\samples\\sample_f0751_t025s_n23.jpg",
+      "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\samples\\sample_f0901_t030s_n23.jpg",
+      "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\samples\\sample_f1501_t050s_n30.jpg",
+      "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\samples\\sample_f1801_t060s_n79.jpg",
+      "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\samples\\sample_f2251_t075s_n101.jpg",
+      "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\samples\\sample_f2701_t090s_n73.jpg",
+      "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\samples\\sample_f3001_t100s_n77.jpg",
+      "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\samples\\sample_f3601_t120s_n76.jpg",
+      "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\samples\\sample_f3751_t125s_n73.jpg",
+      "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\samples\\sample_f4201_t140s_n122.jpg",
+      "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\samples\\sample_f4501_t150s_n97.jpg",
+      "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\samples\\sample_f4951_t165s_n104.jpg",
+      "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\samples\\sample_f5251_t175s_n105.jpg",
+      "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\samples\\sample_f5401_t180s_n51.jpg",
+      "outputs\\yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom\\samples\\peak_f5168_t172s_n145.jpg"
+    ]
+  }
+}

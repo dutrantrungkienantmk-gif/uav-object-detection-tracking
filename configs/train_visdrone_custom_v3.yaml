@@ -1,0 +1,86 @@
+# Round 3 (v3_al508) fine-tuning configuration for YOLO11m on visdrone_custom (6 classes)
+# Active Learning dataset expansion: pools all 508 labeled frames across train (361) + val (47) + test (100)
+# from visdrone_custom.mp4 (33,354 boxes + 66 ignore hard-negatives including the pier-end red road roller).
+#
+# Validation hygiene:
+# - Keeps the EXACT same 60-image val blocks from train ([101, 114] & [315, 360], buffer=3) unseen during
+#   training so Baseline 1 -> Baseline 2 -> v1 -> v2_tuned -> v3 remain 100% apples-to-apples comparable on
+#   bootstrap_v1_val.txt.
+# - Adds a 15-image contiguous pier-end holdout block from test ([70, 84], buffer=3) to validate dense moored
+#   boats and road-roller hard-negative suppression on unseen pier-end frames.
+# - Caps rare-class oversampling at 2x (fixing v2_tuned's 4x bicycle overfit).
+
+dataset:
+  config: configs/visdrone_custom.yaml
+  root: data/processed/visdrone_custom
+
+bootstrap_split:
+  split_tag: bootstrap_v3
+  buffer_frames: 3
+  source_splits:
+    train:
+      - [101, 114]
+      - [315, 360]
+    val: []
+    test:
+      - [70, 84]
+
+oversampling:
+  enabled: true
+  repeat_threshold: 0.25
+  max_repeat: 2
+  # Gentle 2x oversampling for rare classes to avoid v2_tuned's 4x bicycle memorization
+  class_repeat_overrides:
+    3: 2   # bicycle
+    5: 2   # car
+
+train:
+  model: weights/pretrained/yolo11m_visdrone.pt
+  imgsz: 1280
+  epochs: 60
+  patience: 25
+  batch: 2
+  nbs: 64
+  workers: 2
+  seed: 42
+  amp: true
+  cache: false
+  deterministic: true
+
+  # Proven v2_tuned anti-overfit optimization schedule
+  optimizer: AdamW
+  lr0: 0.0004
+  lrf: 0.01
+  cos_lr: true
+  weight_decay: 0.001
+  warmup_epochs: 5.0
+  warmup_momentum: 0.8
+  warmup_bias_lr: 0.03
+
+  # Balanced detection + classification losses
+  box: 7.5
+  cls: 1.0
+  dfl: 1.5
+
+  # UAV-safe geometric & photometric augmentation + 15-epoch close_mosaic tail for tight boxes
+  mosaic: 1.0
+  close_mosaic: 15
+  scale: 0.5
+  translate: 0.12
+  degrees: 3.0
+  copy_paste: 0.20
+  mixup: 0.10
+  fliplr: 0.5
+  flipud: 0.0
+  erasing: 0.0
+  hsv_h: 0.015
+  hsv_s: 0.5
+  hsv_v: 0.4
+
+  # Output logging (grouped under outputs/train/)
+  project: outputs/train
+  name: yolo11m_visdrone_custom_v3_al508_img1280
+  exist_ok: false
+  save: true
+  plots: true
+  val: true

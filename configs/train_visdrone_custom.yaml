@@ -1,0 +1,75 @@
+# Fine-tuning configuration for YOLO11m on visdrone_custom (6 classes)
+# Base checkpoint: weights/pretrained/yolo11m_visdrone.pt (UAV-pretrained backbone/neck; 6-class head)
+#
+# Notes:
+# - In `bootstrap` mode (while independent Val/Test videos are not yet added), an internal contiguous
+#   block split with temporal buffers covering all 6 classes is generated solely to monitor training
+#   convergence and produce `best_v1.pt` (e.g., for Active Learning pre-labeling).
+# - Once independent Val/Test videos are labeled, switch to `official` mode (`--mode official`)
+#   to train on 100% of `train` and evaluate cleanly on independent `val`/`test` with zero leakage.
+
+dataset:
+  config: configs/visdrone_custom.yaml
+  root: data/processed/visdrone_custom
+
+bootstrap_split:
+  # Contiguous internal validation blocks inside the 361 train frames (0-indexed sorted images)
+  # Selected so val_v1 contains all 6 classes (including bicycle, car, truck) while >=82% stays in train_v1
+  val_blocks:
+    - [101, 114]   # 14 frames: person, boat, motorbike, bicycle, truck, car
+    - [315, 360]   # 46 frames: dense pier crowd (person, boat, motorbike)
+  buffer_frames: 3 # gap on each side of val blocks to reduce adjacent-frame similarity
+
+oversampling:
+  enabled: true
+  repeat_threshold: 0.25  # LVIS-style rare-class repeat-factor threshold (targets bicycle & car)
+  max_repeat: 3           # cap per-frame oversampling factor at 3x
+
+train:
+  model: weights/pretrained/yolo11m_visdrone.pt
+  imgsz: 1280
+  epochs: 50
+  patience: 15
+  batch: 2
+  nbs: 32
+  workers: 2
+  seed: 42
+  amp: true
+  cache: false
+  deterministic: true
+
+  # Optimizer & LR schedule (balanced for transferring UAV backbone while learning new 6-class head + boat)
+  optimizer: AdamW
+  lr0: 0.001
+  lrf: 0.01
+  cos_lr: true
+  weight_decay: 0.0005
+  warmup_epochs: 3.0
+  warmup_momentum: 0.8
+  warmup_bias_lr: 0.05
+
+  # Loss gains (slightly higher cls gain to strengthen rare classes & boat)
+  box: 7.5
+  cls: 0.75
+  dfl: 1.5
+
+  # UAV small-object-friendly augmentations (57.3% boxes < 32x32 px)
+  mosaic: 1.0
+  close_mosaic: 10
+  scale: 0.5
+  copy_paste: 0.15
+  mixup: 0.05
+  fliplr: 0.5
+  flipud: 0.0
+  erasing: 0.0
+  hsv_h: 0.015
+  hsv_s: 0.5
+  hsv_v: 0.4
+
+  # Output logging (grouped under outputs/train/)
+  project: outputs/train
+  name: yolo11m_visdrone_custom_v1_img1280
+  exist_ok: false
+  save: true
+  plots: true
+  val: true

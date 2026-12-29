@@ -2,7 +2,7 @@
 
 Dự án xây dựng, chuẩn hóa dữ liệu và đánh giá hệ thống **Phát hiện và Truy vết đa đối tượng trên video từ Drone/UAV (UAV Video Object Detection & Multi-Object Tracking)**, hướng tới khả năng phát hiện chính xác đối tượng góc nhìn từ trên cao và duy trì nhất quán định danh ID (`#1 → #1`) xuyên suốt video bằng **Kalman Filter** và các thuật toán bám vết hiện đại (`BoT-SORT`, `ByteTrack`, `OC-SORT`).
 
-> **Trạng thái hiện tại:** Đang thực hiện **Tuần 2** trên nhánh `feature/week_2` *(chưa merge vào `main`)* — đã trích xuất `508` khung hình từ `visdrone_custom.mp4`, dựng hạ tầng CVAT Local + pipeline pre-label/propagation và đang rà soát gán nhãn Ground Truth 6 lớp (hoàn thiện phần lớn Job 21, bắt đầu Job 22), đồng thời bổ sung kế hoạch chống rò rỉ dữ liệu video theo góp ý Giảng viên.
+> **Trạng thái hiện tại:** Đã hoàn thiện và merge **Tuần 2 (`feature/week_2`)** vào `main` (`508` khung hình Ground Truth 6 lớp sạch, `33.354` box, `0` trùng lặp). Hiện đang phát triển **Tuần 3** trên nhánh **`feature/week_3`** — đã hoàn tất chấm 2 mốc Baseline, huấn luyện Fine-tune Detection 3 vòng (`v1 → v2_tuned → v3_al508`), định lượng biến đổi trọng số và kiểm thử tổng quát hóa trên video độc lập `Video1.mp4`; bước kế tiếp là **Multi-Object Tracking (`BoT-SORT`/`ByteTrack`)** và chấm điểm Test độc lập chống Data Leakage.
 
 ---
 
@@ -25,11 +25,14 @@ Dự án xây dựng, chuẩn hóa dữ liệu và đánh giá hệ thống **Ph
 ```text
 object_dectection_tracking/
 ├── configs/
-│   ├── visdrone_custom.yaml       # Cấu hình dataset chính (6 lớp + quy tắc chia 70/10/20)
-│   ├── models.yaml                # Danh mục trọng số pretrained YOLO11
-│   ├── eval.yaml                  # Bộ chỉ số đánh giá (Detection + Tracking/MOT + Hiệu năng)
-│   ├── train_yolo11m_vid.yaml     # Cấu hình tham khảo cho bước huấn luyện sau này
-│   └── visdrone_vid.yaml          # Template chuẩn VisDrone-VID 10 lớp
+│   ├── visdrone_custom.yaml              # Cấu hình dataset chính (6 lớp + quy tắc chia)
+│   ├── train_visdrone_custom.yaml        # Cấu hình Fine-tune Vòng 1 (v1)
+│   ├── train_visdrone_custom_v2.yaml     # Cấu hình Fine-tune Vòng 2 chống overfit (v2_tuned)
+│   ├── train_visdrone_custom_v3.yaml     # Cấu hình Fine-tune Vòng 3 Active Learning 508 khung (v3_al508)
+│   ├── models.yaml                       # Danh mục trọng số pretrained YOLO11
+│   ├── eval.yaml                         # Bộ chỉ số đánh giá (Detection + Tracking/MOT + Hiệu năng)
+│   ├── train_yolo11m_vid.yaml            # Cấu hình tham khảo cho VisDrone-VID
+│   └── visdrone_vid.yaml                 # Template chuẩn VisDrone-VID 10 lớp
 ├── data/
 │   ├── README.md                  # Mô tả dữ liệu nguồn & quy tắc chia 70/10/20
 │   └── raw/custom_videos/
@@ -45,16 +48,19 @@ object_dectection_tracking/
 │   │   └── papers_summary.md      # Tóm tắt chi tiết & ký hiệu toán học 18 bài báo
 │   └── report/
 │       ├── week_1_report.md       # Báo cáo Tuần 1: khảo sát & kết quả chạy thử YOLO11m trên visdrone_custom.mp4
-│       ├── week_2_report.md       # Báo cáo Tuần 2 (WIP): pipeline CVAT, tiến độ GT 6 lớp & chống Data Leakage
-│       ├── Detection/             # Quy ước gán nhãn 6 lớp & báo cáo baseline 4K
+│       ├── week_2_report.md       # Báo cáo Tuần 2 (Hoàn thiện): pipeline CVAT, 508 khung GT 6 lớp & xuất YOLO/MOT
+│       ├── week_3_report.md       # Báo cáo Tuần 3 (WIP): Baseline, Fine-tune v1->v2->v3, kiểm thử Video1 & Tracking
+│       ├── Detection/             # Quy ước gán nhãn 6 lớp & báo cáo Baseline / Fine-tune v1->v3
 │       ├── Tracking/              # Chuyên đề Kalman Filter & giữ ID (kalman_filter_and_mot.md)
 │       └── experiment_protocol_and_metrics.md  # Quy ước thực nghiệm & tham số đánh giá chuẩn
 ├── outputs/
-│   ├── README.md                  # Cấu trúc thư mục lưu kết quả thực nghiệm
+│   ├── README.md                  # Cấu trúc thư mục lưu kết quả thực nghiệm & lệnh test video
+│   ├── eval/                      # Kết quả định lượng JSON (Baseline 1/2, v1, v2_tuned, v3_al508)
+│   ├── train/                     # Log results.csv & biểu đồ huấn luyện (bỏ qua *.pt nặng trên Git)
 │   ├── gt_preview/                # Ảnh xem trước kiểm tra hộp bao GT mẫu (Tuần 2)
-│   └── yolo11m_visdrone_det_img1280_visdrone_custom/  # Kết quả chạy thử baseline Tuần 1 (summary.json, per_frame.csv, samples/)
+│   └── *_det_img1280_*/           # Kết quả suy luận video (summary.json, per_frame.csv, samples/; *.mp4 lưu cục bộ)
 ├── src/uav_vod/                   # Package Python: datasets/, metrics/, utils/
-├── tools/                         # Script CLI: run_video_inference.py, extract_custom_frames.py, prelabel_cvat_jobs.py, propagate_cvat_tracks.py, ...
+├── tools/                         # Script CLI: run_video_inference.py, export_cvat_to_yolo.py, train_custom_yolo.py, eval_custom_detector.py, ...
 ├── tests/                         # Unit tests kiểm tra code & cấu hình (pytest)
 ├── weights/
 │   ├── README.md                  # Mô tả trọng số pretrained
@@ -68,12 +74,38 @@ object_dectection_tracking/
 ## Tài liệu đọc nhanh trên GitHub
 
 - **Báo cáo tiến độ Tuần 1 (chạy thử baseline YOLO11m trên `visdrone_custom.mp4`):** [week_1_report.md](docs/report/week_1_report.md)
-- **Báo cáo tiến độ Tuần 2 (pipeline CVAT, tiến độ GT 6 lớp & chống Data Leakage — WIP):** [week_2_report.md](docs/report/week_2_report.md)
+- **Báo cáo hoàn thiện Tuần 2 (pipeline CVAT, bộ `508` khung GT 6 lớp & xuất YOLO/MOT):** [week_2_report.md](docs/report/week_2_report.md)
+- **Báo cáo tiến độ Tuần 3 (Baseline 6 lớp, Fine-tune `v1 → v2_tuned → v3_al508` & test độc lập `Video1.mp4`):** [week_3_report.md](docs/report/week_3_report.md)
+- **Báo cáo định lượng chi tiết Baseline & 3 vòng Fine-tune (`v1 → v2_tuned → v3_al508`):** [baseline_and_v1_custom.md](docs/report/Detection/baseline_and_v1_custom.md)
+- **Nguồn gốc & chi tiết thay đổi trọng số (`11 → 6` lớp, bảng biến đổi L2 từng nhóm tầng):** [weights/README.md](weights/README.md)
+- **Báo cáo chấm điểm Baseline 4K (`VisDrone2019-VID` `uav0000268_05773_v`):** [baseline_yolo11m_4k.md](docs/report/Detection/baseline_yolo11m_4k.md)
 - **Hướng dẫn tắt / bật & sao lưu CVAT Docker không mất dữ liệu:** [docs/cvat/README.md](docs/cvat/README.md)
 - **Quy ước gán nhãn 6 lớp & chia 70/10/20 cho `visdrone_custom.mp4`:** [labeling_guidelines_custom.md](docs/report/Detection/labeling_guidelines_custom.md) và [visdrone_custom.yaml](configs/visdrone_custom.yaml)
 - **Tổng quan tham số & thước đo từ 18 bài báo khoa học:** [docs/papers/README.md](docs/papers/README.md) · [references.md](docs/papers/references.md) · [papers_summary.md](docs/papers/papers_summary.md)
 - **Chuyên đề Kalman Filter & giải pháp truy vết giữ ID (`#1 → #1`):** [kalman_filter_and_mot.md](docs/report/Tracking/kalman_filter_and_mot.md)
 - **Quy ước thực nghiệm & hệ thống chỉ số đánh giá (Detection + MOT + Hiệu năng):** [experiment_protocol_and_metrics.md](docs/report/experiment_protocol_and_metrics.md) và [eval.yaml](configs/eval.yaml)
+
+## Chạy kiểm thử trên một video bất kỳ (`tools/run_video_inference.py`)
+
+Công cụ [tools/run_video_inference.py](tools/run_video_inference.py) chỉ thực hiện **suy luận (*inference*)**, không huấn luyện lại và không làm thay đổi trọng số mô hình.
+
+1. **Vào đúng thư mục dự án** (tránh chạy từ `C:\Windows\system32`):
+   - **PowerShell:** `cd d:\object_dectection_tracking`
+   - **CMD:** `cd /d d:\object_dectection_tracking`
+2. **Chạy 1 dòng với trọng số mới nhất (`v3_al508`, `imgsz=1280`, `conf=0.35`, GPU FP16)** — chỉ cần thay đường dẫn ở `--video` và tên file xuất ở `--video-name`:
+
+```powershell
+cd d:\object_dectection_tracking; python tools/run_video_inference.py --video "C:\Users\DuKien\Downloads\Video\Video1.mp4" --weights "outputs/train/yolo11m_visdrone_custom_v3_al508_img1280/weights/best.pt" --run-label "v3_test" --imgsz 1280 --conf 0.35 --half --save-video --video-name "Video1_v3_demo.mp4" --sample-interval-sec 10
+```
+
+3. **Các tùy chọn mở rộng thường dùng:**
+   - **Test nhanh 10 giây đầu (300 frame):** thêm `--max-frames 300`.
+   - **Chạy kèm Tracking giữ `#ID` (BoT-SORT / ByteTrack):** thêm `--tracker botsort.yaml` (hoặc `--tracker bytetrack.yaml`).
+   - **Đối chứng với mô hình gốc chưa fine-tune:** thay `--weights ... --run-label ...` bằng `--model-key yolo11m_visdrone`.
+   - **Điều chỉnh độ nhạy:** hạ `--conf 0.25` để bắt thêm đối tượng rất nhỏ ở xa; giữ `--conf 0.35` *(khuyến nghị)* để lọc tốt báo giả nền.
+4. **Đầu ra tự động lưu tại `outputs/<run_label>_det_img1280_<ten_video>/`:** gồm video kết quả `.mp4`, `summary.json`, `per_frame.csv` và ảnh chụp mẫu trong `samples/`.
+
+---
 
 ## Kiểm tra môi trường & mã nguồn
 

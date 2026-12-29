@@ -1,0 +1,128 @@
+{
+  "run_tag": "v3_test_det_img1280_Video1",
+  "video": "C:\\Users\\DuKien\\Downloads\\Video\\Video1.mp4",
+  "resolution": "1920x1080",
+  "video_fps": 30.0,
+  "frames_processed": 1020,
+  "duration_s": 34.0,
+  "model_key": "v3_test",
+  "weights": "outputs\\train\\yolo11m_visdrone_custom_v3_al508_img1280\\weights\\best.pt",
+  "dataset_trained": "visdrone_custom",
+  "params_m": 20.06,
+  "imgsz": 1280,
+  "conf_threshold": 0.35,
+  "nms_iou": 0.45,
+  "max_det": 500,
+  "half_fp16": true,
+  "tracker": null,
+  "keep_ignored_classes": false,
+  "ignored_class_ids_filtered": [],
+  "ignored_detections_filtered": 0,
+  "device": "NVIDIA GeForce RTX 3060 Laptop GPU",
+  "total_detections": 9201,
+  "avg_detections_per_frame": 9.02,
+  "median_detections_per_frame": 10.0,
+  "p95_detections_per_frame": 18.0,
+  "max_det_frame": {
+    "frame_id": 670,
+    "timestamp_s": 22.3,
+    "count": 21
+  },
+  "min_det_frame": {
+    "frame_id": 1,
+    "timestamp_s": 0.0,
+    "count": 0
+  },
+  "frames_with_zero_detections": 203,
+  "unique_track_ids": null,
+  "scale_distribution": {
+    "small_lt32": {
+      "count": 1800,
+      "share_pct": 19.56
+    },
+    "medium_32_96": {
+      "count": 7046,
+      "share_pct": 76.58
+    },
+    "large_ge96": {
+      "count": 355,
+      "share_pct": 3.86
+    }
+  },
+  "per_class": {
+    "boat": {
+      "class_id": 1,
+      "count": 8146,
+      "share_pct": 88.53,
+      "avg_per_frame": 7.99,
+      "mean_conf": 0.6589
+    },
+    "car": {
+      "class_id": 5,
+      "count": 679,
+      "share_pct": 7.38,
+      "avg_per_frame": 0.67,
+      "mean_conf": 0.6305
+    },
+    "motorbike": {
+      "class_id": 2,
+      "count": 282,
+      "share_pct": 3.06,
+      "avg_per_frame": 0.28,
+      "mean_conf": 0.5231
+    },
+    "person": {
+      "class_id": 0,
+      "count": 67,
+      "share_pct": 0.73,
+      "avg_per_frame": 0.07,
+      "mean_conf": 0.4148
+    },
+    "truck": {
+      "class_id": 4,
+      "count": 21,
+      "share_pct": 0.23,
+      "avg_per_frame": 0.02,
+      "mean_conf": 0.4554
+    },
+    "bicycle": {
+      "class_id": 3,
+      "count": 6,
+      "share_pct": 0.07,
+      "avg_per_frame": 0.01,
+      "mean_conf": 0.4568
+    }
+  },
+  "segments": {
+    "train_0_132s": {
+      "frames": 1020,
+      "total_detections": 9201,
+      "avg_detections_per_frame": 9.02,
+      "top_classes": {
+        "boat": 8146,
+        "car": 679,
+        "motorbike": 282,
+        "person": 67,
+        "truck": 21,
+        "bicycle": 6
+      }
+    }
+  },
+  "avg_det_ms": 57.63,
+  "fps_det": 17.4,
+  "avg_e2e_ms": 71.84,
+  "fps_e2e": 13.9,
+  "wall_time_s": 73.5,
+  "artifacts": {
+    "demo_video": "outputs\\v3_test_det_img1280_Video1\\Video1_v3_demo.mp4",
+    "per_frame_csv": "outputs\\v3_test_det_img1280_Video1\\per_frame.csv",
+    "samples_dir": "outputs\\v3_test_det_img1280_Video1\\samples",
+    "sample_images": [
+      "outputs\\v3_test_det_img1280_Video1\\samples\\sample_f0001_t000s_n0.jpg",
+      "outputs\\v3_test_det_img1280_Video1\\samples\\sample_f0301_t010s_n8.jpg",
+      "outputs\\v3_test_det_img1280_Video1\\samples\\sample_f0601_t020s_n10.jpg",
+      "outputs\\v3_test_det_img1280_Video1\\samples\\sample_f0901_t030s_n13.jpg",
+      "outputs\\v3_test_det_img1280_Video1\\samples\\peak_f0670_t022s_n21.jpg"
+    ]
+  }
+}
