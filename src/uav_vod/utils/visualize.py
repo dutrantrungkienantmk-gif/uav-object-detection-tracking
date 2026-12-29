@@ -17,6 +17,9 @@ COLOR_PRED_FP_DUP = (180, 0, 180)
 COLOR_IOU_FILL = (140, 240, 140)
 
 SHORT_NAMES = {
+    "person": "per",
+    "boat": "boat",
+    "motorbike": "mot",
     "pedestrian": "ped",
     "people": "ppl",
     "bicycle": "bik",

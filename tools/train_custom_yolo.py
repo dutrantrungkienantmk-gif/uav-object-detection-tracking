@@ -317,7 +317,8 @@ def main() -> None:
     if best_pt.exists():
         print(f"Best weights saved at: {best_pt}")
         if args.render_demo_video is not None:
-            vid_name = args.demo_video_name or f"{save_dir.name}_demo.mp4"
+            vid_name = args.demo_video_name or f"train_{save_dir.name}_demo.mp4"
+            demo_dir = Path("outputs") / f"{save_dir.name}_demo"
             demo_cmd = [
                 sys.executable,
                 str(Path(__file__).resolve().parent / "run_video_inference.py"),
@@ -327,6 +328,8 @@ def main() -> None:
                 str(best_pt),
                 "--run-label",
                 save_dir.name,
+                "--output-dir",
+                str(demo_dir),
                 "--imgsz",
                 str(tcfg["imgsz"]),
                 "--half",

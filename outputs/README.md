@@ -2,42 +2,35 @@
 
 Thư mục này lưu trữ kết quả thực nghiệm (suy luận baseline, chẩn đoán lỗi, đánh giá mô hình và huấn luyện) gom gọn theo từng lượt chạy (`<run_tag>`).
 
-## Các lượt chạy hiện có
+## Các lượt chạy hiện có (đã chuẩn hóa tên ngắn gọn theo giai đoạn)
 
-- **`outputs/yolo11m_visdrone_det_img1280_visdrone_custom/`** *(Tuần 1 — chạy thử baseline Object Detection pretrained)*:
-  - Chạy `yolo11m_visdrone` (`weights/pretrained/yolo11m_visdrone.pt`, `imgsz=1280`, `conf=0.25`, `FP16`) trên toàn bộ `visdrone_custom.mp4` (`5,746` frame, `1920×1080`, `30 FPS`).
-  - `summary.json`: bảng thống kê tổng hợp (`191,818` box, `60.95%` vật thể nhỏ `<32×32 px`, `FPS_det = 37.3`, `FPS_e2e = 22.2`).
-  - `per_frame.csv`: thống kê phát hiện và tốc độ xử lý chi tiết cho từng khung hình.
-  - `samples/`: 17 ảnh chụp mẫu tiêu biểu (bao gồm `peak_f5042_t168s_n110.jpg`).
-  - `demo.mp4`: video trực quan hóa H.264 *(lưu cục bộ, không đẩy lên Git do quy tắc `*.mp4` trong `.gitignore`)*.
-  - Xem phân tích chi tiết tại [docs/report/week_1_report.md](../docs/report/week_1_report.md).
-- **`outputs/gt_preview/`** *(Tuần 2 — kiểm thử trực quan nhãn mẫu CVAT)*:
-  - Chứa ảnh xem trước hộp bao Ground Truth (`frame_0001_gt.jpg`) phục vụ kiểm tra nhanh quy ước 6 lớp (xem [docs/report/week_2_report.md](../docs/report/week_2_report.md)).
-- **`outputs/eval/`** *(Chấm điểm định lượng 6 lớp trên `bootstrap_v1_val` `60` ảnh & `pier_end_holdout15` `15` ảnh cuối cầu cảng)*:
-  - `baseline_yolo11m_visdrone_bootstrap_v1_val/summary.json`: mốc Baseline 1 (`mAP@50 = 0.3922`, `F1 = 0.4130`, `boat = 0.0000`).
-  - `baseline_yolo11s_coco_bootstrap_v1_val/summary.json`: mốc Baseline 2 (`mAP@50 = 0.2659`, `F1 = 0.2801`, `boat = 0.4030`, `SmallRec = 6.38%`).
-  - `yolo11m_visdrone_custom_v1_bootstrap_v1_val/summary.json`: Fine-tune `v1` (`mAP@50 = 0.8059`, `F1 = 0.7217`, `boat = 0.8659`, `SmallRec = 56.99%`).
-  - `yolo11m_visdrone_custom_v2_tuned_bootstrap_v1_val/summary.json`: Fine-tune `v2_tuned` (`F1 = 0.7480`, `P = 0.8049`, `R = 0.6986`, `boat = 0.8842`, `motorbike = 0.7711`, `FP -19%`).
-  - `v2_tuned_on_pier_end_holdout15/summary.json`: đối chứng `v2_tuned` trên `15` ảnh cuối cầu cảng (`F1 = 0.7216`, `boat AP@50 = 0.3328`, `boat Recall = 27.1%`).
-  - `v3_al508_bootstrap_v1_val/summary.json`: Fine-tune `v3_al508` trên `60` ảnh chuẩn (`mAP@50 = 0.8171` — kỷ lục mới, `R = 0.7083`, `SmallRec = 57.68%`, `bicycle AP@50 = 0.7143`, `FPS_det = 44.2`).
-  - `v3_al508_on_pier_end_holdout15/summary.json`: Fine-tune `v3_al508` trên `15` ảnh cuối cầu cảng (`F1 = 0.8344` `+11.28%`, `boat AP@50 = 0.8063` `+47.35%`, `boat Recall = 77.1%` `+50.0%`, `SmallRec = 72.64%`).
-  - `v3_al508_bootstrap_v3_val/summary.json`: tổng hợp `75` ảnh val của Vòng 3 (`mAP@50 = 0.7998`, `F1 = 0.7294`, `SmallRec = 59.02%`).
+- **`outputs/train/`** *(Trọng số, `results.csv` và biểu đồ của 3 vòng huấn luyện YOLO11m 6 lớp)*:
+  - `train/v1/`: Vòng 1 (`weights/best.pt`, Epoch 7 / 22, `292` ảnh).
+  - `train/v2_tuned/`: Vòng 2 chống overfit (`weights/best.pt`, Epoch 18 / 43, `292` ảnh).
+  - `train/v3_al508/`: Vòng 3 Active Learning `508` khung hình (`weights/best.pt`, Epoch 7 / 32, `418` ảnh train + `66` vùng `ignore`).
+- **Video demo trực quan hóa theo từng giai đoạn trên `visdrone_custom.mp4`** *(file `.mp4` lưu cục bộ, không đẩy Git)*:
+  - **`outputs/v1_demo/`** → `train_v1_demo.mp4` (`train/v1/weights/best.pt`, `364,558` box, `boat: 75,166`, `FPS_det = 39.1`).
+  - **`outputs/v2_demo/`** → `train_v2_demo.mp4` (`train/v2_tuned/weights/best.pt`, `330,624` box, `boat: 75,618`, `FPS_det = 35.1`).
+  - **`outputs/v3_demo/`** → `train_v3_demo.mp4` (`train/v3_al508/weights/best.pt`, `412,250` box, `boat: 81,916`, `FPS_det = 41.8`, bắt đủ thuyền cuối bến & bỏ xe lu đỏ).
+  - **`outputs/yolo11m_visdrone_det_img1280_visdrone_custom/`** *(Baseline Tuần 1 chưa fine-tune — giữ nguyên tên để không gãy liên kết báo cáo [week_1_report.md](../docs/report/week_1_report.md))*: `demo.mp4`, `191,818` box, `FPS_det = 37.3`.
+- **`outputs/test_Video1/`** *(Kiểm thử suy luận trên video độc lập `Video1.mp4`, không train trên video này)*:
+  - `Video1_v3_demo.mp4` (`train/v3_al508/weights/best.pt`, `conf=0.35`, `1,020` frame = `34s`, `9,201` box: `boat 8,146`, `car 679`, `0` báo giả mái nhà, `FPS_det = 17.4`).
+- **`outputs/eval/`** *(Chấm điểm định lượng 6 lớp & bộ ảnh đối chiếu `GT vs Dự đoán`)*:
+  - `eval/baseline_visdrone/summary.json` (`mAP@50 = 0.3922`, `F1 = 0.4130`, `boat = 0.0000`).
+  - `eval/baseline_coco/summary.json` (`mAP@50 = 0.2659`, `F1 = 0.2801`, `boat = 0.4030`, `SmallRec = 6.38%`).
+  - `eval/v1_val60/summary.json`: Vòng 1 trên `60` ảnh chuẩn (`mAP@50 = 0.8059`, `F1 = 0.7217`, `boat = 0.8659`).
+  - `eval/v2_val60/summary.json` & `eval/v2_pier15/summary.json`: Vòng 2 trên `60` ảnh chuẩn (`F1 = 0.7480`, `P = 0.8049`) và `15` ảnh cuối cầu cảng (`boat AP@50 = 0.3328`).
+  - `eval/v3_val60/summary.json` & `eval/v3_val60_conf035/summary.json`: Vòng 3 trên `60` ảnh chuẩn (`mAP@50 = 0.8171` — kỷ lục mới, `bicycle = 0.7143`).
+  - `eval/v3_pier15/summary.json` & `eval/v3_pier15_conf035/summary.json`: Vòng 3 trên `15` ảnh cuối cầu cảng (`F1 = 0.8344`, `boat AP@50 = 0.8063`, `Recall = 77.1%`).
+  - `eval/v3_val75/summary.json`: Vòng 3 tổng hợp `75` ảnh val (`conf = 0.25`).
+  - **`eval/v3_gt_vs_pred_val75/`**: bộ **75 ảnh đối chiếu trực quan `GT vs Dự đoán`** (`gt_vs_pred/`), `per_frame.csv` và `summary.json` có độ lệch pixel (`Mean IoU = 0.7709`, lệch tâm trung vị `2.45 px`, `BBox MAE = 3.46 px`).
   - Xem báo cáo phân tích đầy đủ tại [docs/report/Detection/baseline_and_v1_custom.md](../docs/report/Detection/baseline_and_v1_custom.md).
-- **`outputs/yolo11m_v2_tuned_det_img1280_visdrone_custom/`** *(Video kiểm thử Vòng 2 — `train_v2_demo.mp4`)*:
-  - Suy luận `v2_tuned/weights/best.pt` trên toàn bộ `visdrone_custom.mp4` (`330,624` box, `boat: 75,618`, `FPS_det = 35.1`, `FPS_e2e = 21.6`).
-- **`outputs/yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom/`** *(Video kiểm thử Vòng 3 — `train_v3_demo.mp4`)*:
-  - Suy luận `v3_al508/weights/best.pt` trên toàn bộ `visdrone_custom.mp4` (`412,250` box, `boat: 81,916`, `FPS_det = 41.8`, `FPS_e2e = 26.6`, khắc phục thiếu thuyền sát cầu cảng & loại bỏ báo giả xe lu đỏ).
-- **`outputs/v3_test_det_img1280_Video1/`** *(Kiểm thử suy luận trên video độc lập mới `Video1.mp4`, không train trên video này)*:
-  - Chạy `v3_al508/weights/best.pt` (`imgsz=1280`, `conf=0.35`, `FP16`) trên `Video1.mp4` (`1,020` frame = `34s`, `9,201` box: `boat 8,146`, `car 679`, `motorbike 282`, `person 67`, `truck 21`, `bicycle 6`, `0` báo giả trên khu mái nhà, `FPS_det = 17.4`, xuất `Video1_v3_demo.mp4`).
-- **`outputs/train/`** *(Các vòng huấn luyện YOLO11m 6 lớp)*:
-  - `yolo11m_visdrone_custom_v1_img1280/`: Vòng 1 (`weights/best.pt`, Epoch 7, `results.csv`, biểu đồ).
-  - `yolo11m_visdrone_custom_v2_tuned_img1280/`: Vòng 2 chống overfit (`weights/best.pt`, Epoch 18, `results.csv`, biểu đồ).
-  - `yolo11m_visdrone_custom_v3_al508_img1280/`: Vòng 3 Active Learning `508` khung hình (`weights/best.pt`, Epoch 7 / 32, `results.csv`, biểu đồ).
+- **`outputs/gt_preview/`** *(Tuần 2 — ảnh xem trước hộp bao GT mẫu `frame_0001_gt.jpg`)*.
 
 ## Lệnh nhanh chạy kiểm thử một video bất kỳ
 
 ```powershell
-cd d:\object_dectection_tracking; python tools/run_video_inference.py --video "<duong_dan_video.mp4>" --weights "outputs/train/yolo11m_visdrone_custom_v3_al508_img1280/weights/best.pt" --run-label "v3_test" --imgsz 1280 --conf 0.35 --half --save-video --video-name "<ten_video_ket_qua.mp4>" --sample-interval-sec 10
+cd d:\object_dectection_tracking; python tools/run_video_inference.py --video "<duong_dan_video.mp4>" --weights "outputs/train/v3_al508/weights/best.pt" --run-label "v3_test" --output-dir "outputs/test_<ten_video>" --imgsz 1280 --conf 0.35 --half --save-video --video-name "<ten_video>_v3_demo.mp4" --sample-interval-sec 10
 ```
 
 *(Thêm `--max-frames 300` để test nhanh 10 giây đầu, hoặc `--tracker botsort.yaml` để bật theo vết giữ `#ID`.)*

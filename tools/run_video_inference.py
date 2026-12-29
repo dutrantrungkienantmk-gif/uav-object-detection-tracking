@@ -133,13 +133,14 @@ def segment_for_time(t_s: float) -> str:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run pretrained or fine-tuned YOLO11 inference on a custom video.")
-    parser.add_argument("--video", type=Path, default=Path("data/raw/custom_videos/visdrone_custom.mp4"))
+    parser.add_argument("--video", type=Path, default=Path("data/raw/custom_videos/train/visdrone_custom.mp4"))
     parser.add_argument("--model-key", type=str, default="yolo11m_visdrone")
     parser.add_argument("--weights", type=Path, default=None, help="Optional direct path to a custom trained .pt file")
     parser.add_argument("--run-label", type=str, default=None, help="Custom model tag for HUD and output folder name")
     parser.add_argument("--dataset-trained", type=str, default="visdrone_custom", help="Dataset label for summary.json when using --weights")
     parser.add_argument("--model-config", type=Path, default=Path("configs/models.yaml"))
     parser.add_argument("--output-root", type=Path, default=Path("outputs"))
+    parser.add_argument("--output-dir", type=Path, default=None, help="Optional exact output folder (e.g. outputs/v1_demo)")
     parser.add_argument("--imgsz", type=int, default=None, help="Override inference imgsz from models.yaml")
     parser.add_argument("--conf", type=float, default=None, help="Override conf threshold")
     parser.add_argument("--nms-iou", type=float, default=None, help="Override NMS IoU threshold")
@@ -195,8 +196,12 @@ def main() -> None:
     target_frames = min(total_video_frames, args.max_frames) if args.max_frames > 0 else total_video_frames
 
     mode_tag = f"trk_{Path(args.tracker).stem}" if args.tracker else "det"
-    run_tag = f"{model_key}_{mode_tag}_img{imgsz}_{args.video.stem}"
-    run_dir = args.output_root / run_tag
+    if args.output_dir is not None:
+        run_dir = args.output_dir
+        run_tag = run_dir.name
+    else:
+        run_tag = f"{model_key}_{mode_tag}_img{imgsz}_{args.video.stem}"
+        run_dir = args.output_root / run_tag
     samples_dir = run_dir / "samples"
     samples_dir.mkdir(parents=True, exist_ok=True)
 

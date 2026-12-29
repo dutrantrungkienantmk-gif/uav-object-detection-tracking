@@ -26,39 +26,36 @@ Báo cáo tổng hợp đầy đủ kết quả chấm điểm định lượng 
 - **Tập đánh giá:** `data/processed/visdrone_custom/train_splits/bootstrap_v1_val.txt` — **`60` ảnh** (`1920 × 1080`), tổng **`3,922` đối tượng GT** (trung bình `65.37` đối tượng/frame; vật thể nhỏ `< 32×32 px` chiếm `2,039 / 3,922` = **`51.99%`**).
   - Khối 1 (`idx 101..114`, `14` ảnh): đầy đủ cả 6 lớp (`person`, `boat`, `motorbike`, `bicycle`, `truck`, `car`).
   - Khối 2 (`idx 315..360`, `46` ảnh): vùng cầu cảng mật độ cao (`person`, `boat`, `motorbike`).
-- **Bảng đối chiếu chi tiết thông số dữ liệu & siêu tham số qua 3 vòng huấn luyện (`v1 → v2_tuned → v3_al508`):**
+- **Bảng đối chiếu cụ thể: Mô hình gốc (`dronefreak/visdrone-yolo11m`) → 3 vòng hiệu chỉnh (`v1 → v2_tuned → v3_al508`)** *(thông số cột gốc đọc trực tiếp từ `train_args` bên trong tệp `weights/pretrained/yolo11m_visdrone.pt`)*:
 
-| Nhóm / Tham số | Vòng 1 (`v1`) | Vòng 2 (`v2_tuned`) | **Vòng 3 (`v3_al508`)** | Lý do thay đổi ở `v3_al508` |
-| :--- | :---: | :---: | :---: | :--- |
-| **File cấu hình** | [train_visdrone_custom.yaml](../../../configs/train_visdrone_custom.yaml) | [train_visdrone_custom_v2.yaml](../../../configs/train_visdrone_custom_v2.yaml) | **[train_visdrone_custom_v3.yaml](../../../configs/train_visdrone_custom_v3.yaml)** | — |
-| **Nguồn dữ liệu gộp (`source_splits`)** | Chỉ `train` (`361` ảnh) | Chỉ `train` (`361` ảnh) | **`train (361) + val (47) + test (100)` = `508` ảnh** | Active Learning phủ toàn bộ video gồm cụm thuyền & người cuối cầu cảng |
-| **Số ảnh Train độc nhất** | `292` (`9` buffer loại) | `292` (`9` buffer loại) | **`418` (+43.2%)** (`15` buffer loại) | Bổ sung góc cận cầu cảng, thuyền neo song song, ô tô đỏ |
-| **Vùng `ignore` (hard-negative)** | `7` box | `7` box | **`66` box** (`38` trong train + `15` trong val) | Đưa xe lu đỏ vào nền âm để loại bỏ báo giả `boat 0.77` |
-| **Tập kiểm định (`val`)** | `60` ảnh (`val_v1`) | `60` ảnh (`val_v1`) | **`75` ảnh** (`60` ảnh `val_v1` giữ nguyên + `15` ảnh `test[70..84]`) | Vừa so sánh công bằng với `v1/v2`, vừa chấm vùng cuối cầu cảng |
-| **Nhân bản lớp hiếm (`max_repeat`)** | `3` (tự động) | `4` (`bicycle: 4×`, `car: 3×`) | **`2` (`bicycle: 2×`, `car: 2×`)** | **Sửa lỗi overfit `bicycle`** (`4×` trên 2 xe đạp khiến `v2` tụt `0.644 → 0.238`) |
-| **Lượt ảnh / epoch sau cân bằng** | `394` | `545` | **`547`** (`289` mức `1×`, `129` mức `2×`) | Giữ nguyên nhịp hội tụ ~1 phút/epoch trên RTX 3060 6GB |
-| **Khởi tạo trọng số (`model`)** | `yolo11m_visdrone.pt` | `yolo11m_visdrone.pt` | **`yolo11m_visdrone.pt`** *(train sạch từ gốc)* | Không kế thừa đầu `bicycle` bị quá khớp của `v2_tuned` |
-| **`imgsz` / `batch` / `nbs`** | `1280` / `2` / `32` | `1280` / `2` / `64` | **`1280` / `2` / `64`** *(giữ từ `v2`)* | Giữ batch tích lũy `64` chống nhiễu gradient |
-| **`epochs` / `patience`** | `50` / `15` | `60` / `25` | **`60` / `25`** *(giữ từ `v2`)* | Cho phép hội tụ dài hơn, dừng sớm tự động ở Ep 32 (`best` Ep 7) |
-| **`optimizer` / `lr0` / `lrf`** | `AdamW` / `0.001` / `0.01` | `AdamW` / `0.0004` / `0.01` | **`AdamW` / `0.0004` / `0.01`** *(giữ từ `v2`)* | Giữ tốc độ học thấp đã chứng minh chống overfit tốt ở `v2` |
-| **`weight_decay` / `warmup_epochs` / `warmup_bias_lr`** | `0.0005` / `3.0` / `0.05` | `0.001` / `5.0` / `0.03` | **`0.001` / `5.0` / `0.03`** *(giữ từ `v2`)* | Điều chuẩn mạnh + khởi động mượt 5 epoch |
-| **Trọng số hàm mất mát (`box` / `cls` / `dfl`)** | `7.5` / `0.75` / `1.5` | `7.5` / `1.0` / `1.5` | **`7.5` / `1.0` / `1.5`** *(giữ từ `v2`)* | Giữ nhấn mạnh phân loại (`cls = 1.0`) giảm nhầm lớp |
-| **`mosaic` / `close_mosaic` / `mixup`** | `1.0` / `10` / `0.05` | `1.0` / `15` / `0.10` | **`1.0` / `15` / `0.10`** *(giữ từ `v2`)* | Giữ 15 epoch cuối tắt mosaic để siết chặt độ khít khung |
-| **`copy_paste`** | `0.15` | `0.25` | **`0.20`** *(hạ nhẹ từ `0.25`)* | Dữ liệu thực đã tăng `+43.2%`, giảm dán nhân tạo để tránh trùng lấn ở cầu cảng đông thuyền |
-| **`translate` / `degrees` / `scale` / `erasing`** | `0.10` / `0.0` / `0.5` / `0.0` | `0.12` / `3.0` / `0.5` / `0.0` | **`0.12` / `3.0` / `0.5` / `0.0`** *(giữ từ `v2`)* | Xoay nhẹ `±3°` hợp góc nghiêng UAV, tắt `erasing` để không che mất vật `< 32 px` |
-| **Ngưỡng vận hành khuyến nghị (`conf`)** | `0.25` | `0.25` | **`0.35`** *(khi kiểm thử/tracking; vẫn chấm `0.25` để so ngang)* | Cắt `32%` báo giả nền (`P` trên `val_v1`: `0.714 → 0.777`; `pier15`: `0.834 → 0.866`) |
+| Nhóm / Tham số | Mô hình gốc (`dronefreak`) | Vòng 1 (`v1`) | Vòng 2 (`v2_tuned`) | **Vòng 3 (`v3_al508`)** | Ý nghĩa hiệu chỉnh so với gốc |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Kiến trúc lõi (`Backbone + Neck`, 231 tầng)** | `YOLO11m` (`C3k2/SPPF/C2PSA/PAN`) | **Giữ nguyên** | **Giữ nguyên** | **Giữ nguyên** | Không sửa mã nguồn lõi `ultralytics` |
+| **Đầu ra phân loại (`Detect.cv3.*.2`)** | `11` lớp VisDrone (**không có `boat`**) | **`6` lớp** *(thêm `boat`)* | **`6` lớp** | **`6` lớp** | Đổi chiều `6` tensor `(11,256,1,1)→(6,256,1,1)` (`-3,855` params) |
+| **Số tham số (`params`)** | `20,061,489` | `20,057,634` | `20,057,634` | **`20,057,634`** | Mở khóa full fine-tune (`536/537` tensor cập nhật; Cls đổi `56.43%`) |
+| **File cấu hình hiệu chỉnh** | *(Pretrained VisDrone)* | [v1.yaml](../../../configs/train_visdrone_custom.yaml) | [v2.yaml](../../../configs/train_visdrone_custom_v2.yaml) | **[v3.yaml](../../../configs/train_visdrone_custom_v3.yaml)** | — |
+| **Dữ liệu huấn luyện** | VisDrone (đường phố) | `292` ảnh (`train`) | `292` ảnh (`train`) | **`418` ảnh từ `508` khung AL** (`+66` vùng `ignore`) | Bổ sung tàu thuyền, cầu cảng, xe lu đỏ hard-negative |
+| **Nhân bản lớp hiếm (`oversampling`)** | Không có | Tự động (`max 3×`) | `bicycle 4×`, `car 3×` | **`bicycle 2×`, `car 2×`** | Cơ chế tự viết tại `tools/train_custom_yolo.py` (sửa overfit `bicycle`) |
+| **`optimizer`** | `SGD` | **`AdamW`** | **`AdamW`** | **`AdamW`** | Ổn định hơn cho fine-tune tập dữ liệu UAV vừa/nhỏ |
+| **`lr0` / `warmup_epochs` / `warmup_bias_lr`** | `0.01` / `3.0` / `0.10` | `0.001` / `3.0` / `0.05` | `0.0004` / `5.0` / `0.03` | **`0.0004` / `5.0` / `0.03`** | **Giảm `lr0` 25×** + warmup dài hơn để giữ đặc trưng gốc VisDrone |
+| **`weight_decay`** | `0.0005` | `0.0005` | `0.001` | **`0.001` (gấp 2× gốc)** | Tăng điều chuẩn chống quá khớp trên tập 418 ảnh |
+| **`batch` / `nbs`** | `8` / `64` | `2` / `32` | `2` / `64` | **`2` / `64`** | Khớp GPU `6 GB VRAM` nhưng giữ batch tích lũy hiệu dụng `64` |
+| **Loss gain (`box` / `cls` / `dfl`)** | `7.5` / `0.5` / `1.5` | `7.5` / `0.75` / `1.5` | `7.5` / `1.0` / `1.5` | **`7.5` / `1.0` / `1.5`** | **Tăng `cls` gấp 2×** để ép học lớp mới `boat` và giảm nhầm lớp |
+| **`erasing` (xóa ngẫu nhiên)** | `0.4` | **`0.0` (tắt)** | **`0.0` (tắt)** | **`0.0` (tắt hẳn)** | Bảo toàn vật thể nhỏ UAV `< 32×32 px` (`53.65%` tập dữ liệu) |
+| **`copy_paste` / `mixup`** | `0.0` / `0.0` | `0.15` / `0.05` | `0.25` / `0.10` | **`0.20` / `0.10`** | Tăng đa dạng vật thể nhỏ & lớp hiếm, giảm học vẹt nền cầu cảng |
+| **`degrees` / `scale` / `translate`** | `0.0°` / `0.3` / `0.10` | `0.0°` / `0.5` / `0.10` | `3.0°` / `0.5` / `0.12` | **`3.0°` / `0.5` / `0.12`** | Mô phỏng góc nghiêng & biến thiên độ cao bay UAV |
+| **`close_mosaic` / `epochs` / `patience`** | `10` / `100` / `25` | `10` / `50` / `15` | `15` / `60` / `25` | **`15` / `60` / `25`** | Kéo dài giai đoạn tắt mosaic để siết chặt độ khít khung |
+| **Ngưỡng vận hành suy luận (`conf`)** | `0.25` (mặc định) | `0.25` | `0.25` | **`0.35`** *(khuyến nghị)* | Giảm `32%` báo giả nền khi chạy video thực tế / Tracking |
 - **Tham số đánh giá thống nhất (`eval_custom_detector.py`):** `imgsz = 1280`, điểm làm việc `conf ≥ 0.25`, chuẩn `mAP@50` tại `conf ≥ 0.001`, `nms_iou = 0.45`, `max_det = 500`, `eval_iou = 0.50`, phần cứng `NVIDIA GeForce RTX 3060 Laptop GPU` (FP16).
 - **Ánh xạ lớp công bằng cho 2 Baseline:**
   - `yolo11m_visdrone.pt`: `{0,1 → person, 2 → bicycle, 3 → car, 5 → truck, 9 → motorbike}` (lọc bỏ các lớp ngoài 6 lớp mục tiêu như `van/tricycle/bus/others`; không có lớp `boat`).
   - `yolo11s_coco.pt`: `{0 → person, 8 → boat, 3 → motorbike, 1 → bicycle, 7 → truck, 2 → car}`.
-- **Thư mục lưu kết quả JSON gốc:**
-  - Baseline 1 (`yolo11m_visdrone`): [outputs/eval/baseline_yolo11m_visdrone_bootstrap_v1_val/summary.json](../../../outputs/eval/baseline_yolo11m_visdrone_bootstrap_v1_val/summary.json)
-  - Baseline 2 (`yolo11s_coco`): [outputs/eval/baseline_yolo11s_coco_bootstrap_v1_val/summary.json](../../../outputs/eval/baseline_yolo11s_coco_bootstrap_v1_val/summary.json)
-  - Fine-tune `v1` (`best.pt`): [outputs/eval/yolo11m_visdrone_custom_v1_bootstrap_v1_val/summary.json](../../../outputs/eval/yolo11m_visdrone_custom_v1_bootstrap_v1_val/summary.json)
-  - Fine-tune `v2_tuned` (`best.pt`): [outputs/eval/yolo11m_visdrone_custom_v2_tuned_bootstrap_v1_val/summary.json](../../../outputs/eval/yolo11m_visdrone_custom_v2_tuned_bootstrap_v1_val/summary.json) và cuối cầu cảng [v2_tuned_on_pier_end_holdout15/summary.json](../../../outputs/eval/v2_tuned_on_pier_end_holdout15/summary.json)
-  - Fine-tune `v3_al508` (`best.pt`): [outputs/eval/v3_al508_bootstrap_v1_val/summary.json](../../../outputs/eval/v3_al508_bootstrap_v1_val/summary.json), [v3_al508_on_pier_end_holdout15/summary.json](../../../outputs/eval/v3_al508_on_pier_end_holdout15/summary.json), [v3_al508_bootstrap_v3_val/summary.json](../../../outputs/eval/v3_al508_bootstrap_v3_val/summary.json)
-  - Trọng số & biểu đồ huấn luyện: `outputs/train/yolo11m_visdrone_custom_v1_img1280/`, `outputs/train/yolo11m_visdrone_custom_v2_tuned_img1280/`, `outputs/train/yolo11m_visdrone_custom_v3_al508_img1280/`
-  - Video demo theo từng giai đoạn: `train_v2_demo.mp4` (`outputs/yolo11m_v2_tuned_det_img1280_visdrone_custom/`) và `train_v3_demo.mp4` (`outputs/yolo11m_visdrone_custom_v3_al508_img1280_det_img1280_visdrone_custom/`).
+- **Thư mục lưu kết quả gọn theo giai đoạn (`outputs/`):**
+  - Baseline 1 (`yolo11m_visdrone`): [outputs/eval/baseline_visdrone/summary.json](../../../outputs/eval/baseline_visdrone/summary.json)
+  - Baseline 2 (`yolo11s_coco`): [outputs/eval/baseline_coco/summary.json](../../../outputs/eval/baseline_coco/summary.json)
+  - Fine-tune `v1`: [outputs/eval/v1_val60/summary.json](../../../outputs/eval/v1_val60/summary.json) · Trọng số: `outputs/train/v1/` · Video: `outputs/v1_demo/train_v1_demo.mp4`
+  - Fine-tune `v2_tuned`: [outputs/eval/v2_val60/summary.json](../../../outputs/eval/v2_val60/summary.json), [outputs/eval/v2_pier15/summary.json](../../../outputs/eval/v2_pier15/summary.json) · Trọng số: `outputs/train/v2_tuned/` · Video: `outputs/v2_demo/train_v2_demo.mp4`
+  - Fine-tune `v3_al508`: [outputs/eval/v3_val60/summary.json](../../../outputs/eval/v3_val60/summary.json), [outputs/eval/v3_pier15/summary.json](../../../outputs/eval/v3_pier15/summary.json), [outputs/eval/v3_val75/summary.json](../../../outputs/eval/v3_val75/summary.json), ảnh đối chiếu GT vs Dự đoán [outputs/eval/v3_gt_vs_pred_val75/per_frame.csv](../../../outputs/eval/v3_gt_vs_pred_val75/per_frame.csv) · Trọng số: `outputs/train/v3_al508/` · Video: `outputs/v3_demo/train_v3_demo.mp4`
 
 ---
 
@@ -125,7 +122,7 @@ Báo cáo tổng hợp đầy đủ kết quả chấm điểm định lượng 
 | `truck` | `92` | `2` | `14` | `90` | `0.1250` | `0.0217` | `0.0370` | `0.0239` |
 | `car` | `42` | `14` | `16` | `28` | `0.4667` | `0.3333` | `0.3889` | `0.5420` |
 
-### 3.3 Fine-tune `v1` — `outputs/train/yolo11m_visdrone_custom_v1_img1280/weights/best.pt`
+### 3.3 Fine-tune `v1` — `outputs/train/v1/weights/best.pt`
 
 | Lớp | GT | TP | FP | FN | Precision | Recall | F1 | **AP@50** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -138,7 +135,7 @@ Báo cáo tổng hợp đầy đủ kết quả chấm điểm định lượng 
 
 *Top nhầm lớp (`FP_CLS = 46`):* `motorbike → person` (`30`, chủ yếu ở vùng người ngồi sát trên xe máy tại cầu cảng), `person → motorbike` (`11`), `motorbike → bicycle` (`5`).
 
-### 3.4 Fine-tune `v2_tuned` — `outputs/train/yolo11m_visdrone_custom_v2_tuned_img1280/weights/best.pt`
+### 3.4 Fine-tune `v2_tuned` — `outputs/train/v2_tuned/weights/best.pt`
 
 | Lớp | GT | TP | FP | FN | Precision | Recall | **F1** | **AP@50** | So với `v1` (`AP@50` / `F1`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -151,7 +148,7 @@ Báo cáo tổng hợp đầy đủ kết quả chấm điểm định lượng 
 
 *Top nhầm lớp (`FP_CLS = 61`):* `motorbike → person` (`52`), `motorbike → bicycle` (`7`), `person → motorbike` (`2`).
 
-### 3.5 Fine-tune `v3_al508` — `outputs/train/yolo11m_visdrone_custom_v3_al508_img1280/weights/best.pt` (trên `bootstrap_v1_val`, `60` ảnh)
+### 3.5 Fine-tune `v3_al508` — `outputs/train/v3_al508/weights/best.pt` (trên `bootstrap_v1_val`, `60` ảnh)
 
 | Lớp | GT | TP | FP | FN | Precision | Recall | F1 | **AP@50** | Ghi chú so với `v2_tuned` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -183,21 +180,15 @@ Báo cáo tổng hợp đầy đủ kết quả chấm điểm định lượng 
 ## 5. Lệnh tái lập toàn bộ đánh giá
 
 ```powershell
-# Baseline 1: yolo11m_visdrone.pt
-python tools/eval_custom_detector.py --weights weights/pretrained/yolo11m_visdrone.pt --class-map visdrone --source data/processed/visdrone_custom/train_splits/bootstrap_v1_val.txt --imgsz 1280 --half --output-dir outputs/eval/baseline_yolo11m_visdrone_bootstrap_v1_val
+# Baseline 1 & 2
+python tools/eval_custom_detector.py --weights weights/pretrained/yolo11m_visdrone.pt --class-map visdrone --source data/processed/visdrone_custom/train_splits/bootstrap_v1_val.txt --imgsz 1280 --half --output-dir outputs/eval/baseline_visdrone
+python tools/eval_custom_detector.py --weights weights/pretrained/yolo11s_coco.pt --class-map coco --source data/processed/visdrone_custom/train_splits/bootstrap_v1_val.txt --imgsz 1280 --half --output-dir outputs/eval/baseline_coco
 
-# Baseline 2: yolo11s_coco.pt
-python tools/eval_custom_detector.py --weights weights/pretrained/yolo11s_coco.pt --class-map coco --source data/processed/visdrone_custom/train_splits/bootstrap_v1_val.txt --imgsz 1280 --half --output-dir outputs/eval/baseline_yolo11s_coco_bootstrap_v1_val
-
-# Fine-tune v1: best.pt
-python tools/eval_custom_detector.py --weights outputs/train/yolo11m_visdrone_custom_v1_img1280/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v1_val.txt --imgsz 1280 --half --output-dir outputs/eval/yolo11m_visdrone_custom_v1_bootstrap_v1_val
-
-# Fine-tune v2_tuned: best.pt (val_v1 & pier_end_holdout15)
-python tools/eval_custom_detector.py --weights outputs/train/yolo11m_visdrone_custom_v2_tuned_img1280/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v1_val.txt --imgsz 1280 --half --output-dir outputs/eval/yolo11m_visdrone_custom_v2_tuned_bootstrap_v1_val
-python tools/eval_custom_detector.py --weights outputs/train/yolo11m_visdrone_custom_v2_tuned_img1280/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v3_val_test.txt --imgsz 1280 --half --output-dir outputs/eval/v2_tuned_on_pier_end_holdout15
-
-# Fine-tune v3_al508: best.pt (val_v1, pier_end_holdout15 & val_v3)
-python tools/eval_custom_detector.py --weights outputs/train/yolo11m_visdrone_custom_v3_al508_img1280/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v1_val.txt --imgsz 1280 --half --output-dir outputs/eval/v3_al508_bootstrap_v1_val
-python tools/eval_custom_detector.py --weights outputs/train/yolo11m_visdrone_custom_v3_al508_img1280/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v3_val_test.txt --imgsz 1280 --half --output-dir outputs/eval/v3_al508_on_pier_end_holdout15
-python tools/eval_custom_detector.py --weights outputs/train/yolo11m_visdrone_custom_v3_al508_img1280/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v3_val.txt --imgsz 1280 --half --output-dir outputs/eval/v3_al508_bootstrap_v3_val
+# Fine-tune v1, v2_tuned & v3_al508
+python tools/eval_custom_detector.py --weights outputs/train/v1/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v1_val.txt --imgsz 1280 --half --output-dir outputs/eval/v1_val60
+python tools/eval_custom_detector.py --weights outputs/train/v2_tuned/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v1_val.txt --imgsz 1280 --half --output-dir outputs/eval/v2_val60
+python tools/eval_custom_detector.py --weights outputs/train/v2_tuned/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v3_val_test.txt --imgsz 1280 --half --output-dir outputs/eval/v2_pier15
+python tools/eval_custom_detector.py --weights outputs/train/v3_al508/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v1_val.txt --imgsz 1280 --half --output-dir outputs/eval/v3_val60
+python tools/eval_custom_detector.py --weights outputs/train/v3_al508/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v3_val_test.txt --imgsz 1280 --half --output-dir outputs/eval/v3_pier15
+python tools/eval_custom_detector.py --weights outputs/train/v3_al508/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v3_val.txt --imgsz 1280 --conf 0.35 --half --save-vis --output-dir outputs/eval/v3_gt_vs_pred_val75
 ```

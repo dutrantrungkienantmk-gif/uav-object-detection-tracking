@@ -1,15 +1,9 @@
-# Round 2 (v2_tuned) fine-tuning configuration for YOLO11m on visdrone_custom (6 classes)
-# Designed from v1 error analysis (early overfit after Epoch 7, 43% bicycle->motorbike confusion,
-# FP_LOC=423 and small-object person/motorbike FN_S=877).
-# Keeps the EXACT same 60-image bootstrap val blocks as v1 for strict apples-to-apples comparison.
-
 dataset:
   config: configs/visdrone_custom.yaml
   root: data/processed/visdrone_custom
 
 bootstrap_split:
   split_tag: bootstrap_v2
-  # Identical val blocks to v1 so Baseline -> v1 -> v2_tuned are directly comparable
   val_blocks:
     - [101, 114]
     - [315, 360]
@@ -19,10 +13,9 @@ oversampling:
   enabled: true
   repeat_threshold: 0.25
   max_repeat: 4
-  # Explicit rare-class oversampling (bicycle=49 boxes -> 4x, car=113 boxes -> 3x)
   class_repeat_overrides:
-    3: 4   # bicycle
-    5: 3   # car
+    3: 4
+    5: 3
 
 train:
   model: weights/pretrained/yolo11m_visdrone.pt
@@ -37,7 +30,6 @@ train:
   cache: false
   deterministic: true
 
-  # Lower LR + stronger weight decay + smoother warmup to prevent early Epoch 7 overfit
   optimizer: AdamW
   lr0: 0.0004
   lrf: 0.01
@@ -47,12 +39,10 @@ train:
   warmup_momentum: 0.8
   warmup_bias_lr: 0.03
 
-  # Stronger classification gain to reduce bicycle<->motorbike and person<->motorbike confusion
   box: 7.5
   cls: 1.0
   dfl: 1.5
 
-  # Stronger UAV-safe augmentation + longer close_mosaic tail to tighten localization (cut FP_LOC)
   mosaic: 1.0
   close_mosaic: 15
   scale: 0.5
@@ -67,9 +57,8 @@ train:
   hsv_s: 0.5
   hsv_v: 0.4
 
-  # Output logging (grouped under outputs/train/)
   project: outputs/train
-  name: yolo11m_visdrone_custom_v2_tuned_img1280
+  name: v2_tuned
   exist_ok: false
   save: true
   plots: true

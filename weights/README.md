@@ -22,7 +22,7 @@ Khai báo tập trung tại [configs/models.yaml](../configs/models.yaml):
 
 ## 3. Chi tiết thay đổi trọng số khi Fine-tune (`yolo11m_visdrone.pt` → `visdrone_custom` 6 lớp)
 
-Các thay đổi dưới đây được xác minh trực tiếp bằng so sánh từng tensor trong `state_dict` giữa trọng số gốc `weights/pretrained/yolo11m_visdrone.pt` và trọng số tốt nhất Vòng 3 `outputs/train/yolo11m_visdrone_custom_v3_al508_img1280/weights/best.pt`:
+Các thay đổi dưới đây được xác minh trực tiếp bằng so sánh từng tensor trong `state_dict` giữa trọng số gốc `weights/pretrained/yolo11m_visdrone.pt` và trọng số tốt nhất Vòng 3 `outputs/train/v3_al508/weights/best.pt`:
 
 ### 3.1 Thay đổi kích thước đầu ra phân loại (`11 → 6` lớp, giảm `3,855` tham số)
 
@@ -62,9 +62,9 @@ Các trọng số sau Fine-tune (đều khởi tạo sạch từ `weights/pretra
 
 | Vòng huấn luyện | Đường dẫn trọng số tốt nhất | Dữ liệu train | Epoch tốt nhất | Cấu hình chính |
 | :--- | :--- | :--- | :---: | :--- |
-| **Vòng 1 (`v1`)** | `outputs/train/yolo11m_visdrone_custom_v1_img1280/weights/best.pt` | `292` ảnh (`394` sau lặp `2×`) | `Epoch 7 / 22` | `AdamW lr0=1e-3`, `nbs=32`, `wd=5e-4`, `cls=0.75` ([YAML](../configs/train_visdrone_custom.yaml)) |
-| **Vòng 2 (`v2_tuned`)** | `outputs/train/yolo11m_visdrone_custom_v2_tuned_img1280/weights/best.pt` | `292` ảnh (`545` sau lặp `4×/3×`) | `Epoch 18 / 43` | `AdamW lr0=4e-4`, `nbs=64`, `wd=1e-3`, `cls=1.0`, `copy_paste=0.25` ([YAML](../configs/train_visdrone_custom_v2.yaml)) |
-| **Vòng 3 (`v3_al508`)** *(Mới nhất)* | `outputs/train/yolo11m_visdrone_custom_v3_al508_img1280/weights/best.pt` | **`418` ảnh từ `508` khung AL** (`547` sau lặp nhẹ `2×`) | `Epoch 7 / 32` | `AdamW lr0=4e-4`, `nbs=64`, `wd=1e-3`, `cls=1.0`, bổ sung cầu cảng + `66` vùng `ignore` ([YAML](../configs/train_visdrone_custom_v3.yaml)) |
+| **Vòng 1 (`v1`)** | `outputs/train/v1/weights/best.pt` | `292` ảnh (`394` sau lặp `2×`) | `Epoch 7 / 22` | `AdamW lr0=1e-3`, `nbs=32`, `wd=5e-4`, `cls=0.75` ([YAML](../configs/train_visdrone_custom.yaml)) |
+| **Vòng 2 (`v2_tuned`)** | `outputs/train/v2_tuned/weights/best.pt` | `292` ảnh (`545` sau lặp `4×/3×`) | `Epoch 18 / 43` | `AdamW lr0=4e-4`, `nbs=64`, `wd=1e-3`, `cls=1.0`, `copy_paste=0.25` ([YAML](../configs/train_visdrone_custom_v2.yaml)) |
+| **Vòng 3 (`v3_al508`)** *(Mới nhất)* | `outputs/train/v3_al508/weights/best.pt` | **`418` ảnh từ `508` khung AL** (`547` sau lặp nhẹ `2×`) | `Epoch 7 / 32` | `AdamW lr0=4e-4`, `nbs=64`, `wd=1e-3`, `cls=1.0`, bổ sung cầu cảng + `66` vùng `ignore` ([YAML](../configs/train_visdrone_custom_v3.yaml)) |
 
 Xem bảng kết quả đánh giá định lượng đầy đủ tại [docs/report/Detection/baseline_and_v1_custom.md](../docs/report/Detection/baseline_and_v1_custom.md).
 

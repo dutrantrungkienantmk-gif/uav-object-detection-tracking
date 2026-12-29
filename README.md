@@ -34,9 +34,11 @@ object_dectection_tracking/
 │   ├── train_yolo11m_vid.yaml            # Cấu hình tham khảo cho VisDrone-VID
 │   └── visdrone_vid.yaml                 # Template chuẩn VisDrone-VID 10 lớp
 ├── data/
-│   ├── README.md                  # Mô tả dữ liệu nguồn & quy tắc chia 70/10/20
+│   ├── README.md                  # Mô tả dữ liệu nguồn & cấu trúc chia mức video (Video-Level Split)
 │   └── raw/custom_videos/
-│       └── visdrone_custom.mp4    # Video nguồn 1080p, 30 FPS, 5,746 frame (không đẩy .mp4 lên Git)
+│       ├── train/                 # visdrone_custom.mp4 (1080p, 30 FPS, 5,746 frame; 508 ảnh GT trong processed/train/)
+│       ├── val/                   # Trống — nơi đặt video UAV độc lập cho tập Validation
+│       └── test/                  # Trống — nơi đặt video UAV độc lập cho tập Test cuối cùng (chống Data Leakage)
 ├── docs/
 │   ├── admin/                     # Tài liệu tham khảo / quản trị
 │   ├── cvat/                      # Hướng dẫn tắt/bật & sao lưu CVAT Docker không mất dữ liệu (README.md)
@@ -55,10 +57,14 @@ object_dectection_tracking/
 │       └── experiment_protocol_and_metrics.md  # Quy ước thực nghiệm & tham số đánh giá chuẩn
 ├── outputs/
 │   ├── README.md                  # Cấu trúc thư mục lưu kết quả thực nghiệm & lệnh test video
-│   ├── eval/                      # Kết quả định lượng JSON (Baseline 1/2, v1, v2_tuned, v3_al508)
-│   ├── train/                     # Log results.csv & biểu đồ huấn luyện (bỏ qua *.pt nặng trên Git)
-│   ├── gt_preview/                # Ảnh xem trước kiểm tra hộp bao GT mẫu (Tuần 2)
-│   └── *_det_img1280_*/           # Kết quả suy luận video (summary.json, per_frame.csv, samples/; *.mp4 lưu cục bộ)
+│   ├── eval/                      # Kết quả định lượng JSON & ảnh GT vs Dự đoán (`v1_val60`, `v2_val60`, `v3_gt_vs_pred_val75`, ...)
+│   ├── train/                     # Log & biểu đồ từng giai đoạn (`v1/`, `v2_tuned/`, `v3_al508/`; bỏ qua `*.pt` nặng)
+│   ├── v1_demo/                   # Video demo Vòng 1 (`train_v1_demo.mp4` cục bộ + `summary.json`, `samples/`)
+│   ├── v2_demo/                   # Video demo Vòng 2 (`train_v2_demo.mp4` cục bộ + `summary.json`, `samples/`)
+│   ├── v3_demo/                   # Video demo Vòng 3 (`train_v3_demo.mp4` cục bộ + `summary.json`, `samples/`)
+│   ├── test_Video1/               # Kiểm thử độc lập `Video1_v3_demo.mp4` (Zero Data Leakage)
+│   ├── gt_preview/                # Ảnh xem trước hộp bao GT mẫu (Tuần 2)
+│   └── yolo11m_visdrone_det_img1280_visdrone_custom/  # Baseline Tuần 1 (giữ nguyên link báo cáo Tuần 1)
 ├── src/uav_vod/                   # Package Python: datasets/, metrics/, utils/
 ├── tools/                         # Script CLI: run_video_inference.py, export_cvat_to_yolo.py, train_custom_yolo.py, eval_custom_detector.py, ...
 ├── tests/                         # Unit tests kiểm tra code & cấu hình (pytest)
@@ -80,7 +86,7 @@ object_dectection_tracking/
 - **Nguồn gốc & chi tiết thay đổi trọng số (`11 → 6` lớp, bảng biến đổi L2 từng nhóm tầng):** [weights/README.md](weights/README.md)
 - **Báo cáo chấm điểm Baseline 4K (`VisDrone2019-VID` `uav0000268_05773_v`):** [baseline_yolo11m_4k.md](docs/report/Detection/baseline_yolo11m_4k.md)
 - **Hướng dẫn tắt / bật & sao lưu CVAT Docker không mất dữ liệu:** [docs/cvat/README.md](docs/cvat/README.md)
-- **Quy ước gán nhãn 6 lớp & chia 70/10/20 cho `visdrone_custom.mp4`:** [labeling_guidelines_custom.md](docs/report/Detection/labeling_guidelines_custom.md) và [visdrone_custom.yaml](configs/visdrone_custom.yaml)
+- **Quy ước gán nhãn 6 lớp & cấu trúc chia mức video (`train` / `val` / `test`):** [labeling_guidelines_custom.md](docs/report/Detection/labeling_guidelines_custom.md) và [visdrone_custom.yaml](configs/visdrone_custom.yaml)
 - **Tổng quan tham số & thước đo từ 18 bài báo khoa học:** [docs/papers/README.md](docs/papers/README.md) · [references.md](docs/papers/references.md) · [papers_summary.md](docs/papers/papers_summary.md)
 - **Chuyên đề Kalman Filter & giải pháp truy vết giữ ID (`#1 → #1`):** [kalman_filter_and_mot.md](docs/report/Tracking/kalman_filter_and_mot.md)
 - **Quy ước thực nghiệm & hệ thống chỉ số đánh giá (Detection + MOT + Hiệu năng):** [experiment_protocol_and_metrics.md](docs/report/experiment_protocol_and_metrics.md) và [eval.yaml](configs/eval.yaml)
@@ -95,7 +101,7 @@ Công cụ [tools/run_video_inference.py](tools/run_video_inference.py) chỉ th
 2. **Chạy 1 dòng với trọng số mới nhất (`v3_al508`, `imgsz=1280`, `conf=0.35`, GPU FP16)** — chỉ cần thay đường dẫn ở `--video` và tên file xuất ở `--video-name`:
 
 ```powershell
-cd d:\object_dectection_tracking; python tools/run_video_inference.py --video "C:\Users\DuKien\Downloads\Video\Video1.mp4" --weights "outputs/train/yolo11m_visdrone_custom_v3_al508_img1280/weights/best.pt" --run-label "v3_test" --imgsz 1280 --conf 0.35 --half --save-video --video-name "Video1_v3_demo.mp4" --sample-interval-sec 10
+cd d:\object_dectection_tracking; python tools/run_video_inference.py --video "C:\Users\DuKien\Downloads\Video\Video1.mp4" --weights "outputs/train/v3_al508/weights/best.pt" --run-label "v3_test" --output-dir "outputs/test_Video1" --imgsz 1280 --conf 0.35 --half --save-video --video-name "Video1_v3_demo.mp4" --sample-interval-sec 10
 ```
 
 3. **Các tùy chọn mở rộng thường dùng:**

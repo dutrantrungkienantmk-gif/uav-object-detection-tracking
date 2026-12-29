@@ -14,7 +14,7 @@ Tiếp nối bộ dữ liệu Ground Truth 6 lớp đã hoàn thiện ở Tuần
      - [tools/train_custom_yolo.py](../../tools/train_custom_yolo.py): hỗ trợ tách khối thời gian có vùng đệm (`buffer = 3`), gộp đa phân đoạn Active Learning (`source_splits`), nhân bản lớp hiếm có kiểm soát (`class_repeat_overrides`) và tự động xuất video demo theo từng vòng (`--render-demo-video`).
      - Nâng cấp [tools/run_video_inference.py](../../tools/run_video_inference.py) hỗ trợ truyền trực tiếp `--weights`, `--run-label`, `--video-name` và bật Tracking (`--tracker botsort.yaml`).
   2. Chấm điểm công bằng **2 mốc Baseline pretrained** (`yolo11m_visdrone.pt`, `yolo11s_coco.pt`) trên cùng tập `60` ảnh chuẩn `bootstrap_v1_val.txt` (`3,922` GT).
-  3. Thực hiện **3 vòng huấn luyện Fine-tune YOLO11m 6 lớp có phân tích lỗi nối tiếp** (`v1 → v2_tuned → v3_al508`), xuất đầy đủ video kiểm thử giai đoạn (`train_v2_demo.mp4`, `train_v3_demo.mp4`).
+  3. Thực hiện **3 vòng huấn luyện Fine-tune YOLO11m 6 lớp có phân tích lỗi nối tiếp** (`train/v1 → train/v2_tuned → train/v3_al508`), xuất trọn bộ video demo theo từng giai đoạn (`outputs/v1_demo/train_v1_demo.mp4`, `outputs/v2_demo/train_v2_demo.mp4`, `outputs/v3_demo/train_v3_demo.mp4`) và bộ **75 ảnh đối chiếu `GT vs Dự đoán`** (`outputs/eval/v3_gt_vs_pred_val75/`).
   4. Minh bạch hóa đầy đủ **nguồn gốc mô hình gốc & định lượng biến đổi trọng số từng nhóm tầng** trong [weights/README.md](../../weights/README.md) và [Detection/baseline_and_v1_custom.md](Detection/baseline_and_v1_custom.md).
   5. Kiểm thử suy luận (*inference only*, tuyệt đối không huấn luyện) trên **video UAV hoàn toàn mới `Video1.mp4`** (`1,020` frame = `34s`), xác nhận khả năng tổng quát hóa ngoài phân phối (Zero Data Leakage).
 - **Hạng mục tiếp theo để hoàn thiện Tuần 3 trước khi merge `main`:**
@@ -69,8 +69,8 @@ Mở rộng dữ liệu Active Learning lên đủ `508` khung hình (`418` ản
 
 Để kiểm chứng mô hình `v3_al508` **không bị học vẹt** bối cảnh `visdrone_custom.mp4`, đã chạy kiểm thử thuần suy luận (*inference only*, không huấn luyện) trên video UAV độc lập `Video1.mp4` (`1920×1080`, `30 FPS`, `1,020` frame = `34s`, `conf = 0.35`, `imgsz = 1280`):
 
-- **Thống kê đầu ra ([outputs/v3_test_det_img1280_Video1/summary.json](../../outputs/v3_test_det_img1280_Video1/summary.json)):** tổng `9,201` detection (`avg 9.02/frame`, `max 21 @ f670`): `boat: 8,146 (88.53%, mean_conf 0.659)`, `car: 679 (7.38%)`, `motorbike: 282 (3.06%)`, `person: 67`, `truck: 21`, `bicycle: 6`, tốc độ `17.4 FPS` det (`13.9 FPS` end-to-end).
-- **Đánh giá trực quan trên ảnh mẫu ([samples/](../../outputs/v3_test_det_img1280_Video1/samples/)):**
+- **Thống kê đầu ra ([outputs/test_Video1/summary.json](../../outputs/test_Video1/summary.json)):** tổng `9,201` detection (`avg 9.02/frame`, `max 21 @ f670`): `boat: 8,146 (88.53%, mean_conf 0.659)`, `car: 679 (7.38%)`, `motorbike: 282 (3.06%)`, `person: 67`, `truck: 21`, `bicycle: 6`, tốc độ `17.4 FPS` det (`13.9 FPS` end-to-end).
+- **Đánh giá trực quan trên ảnh mẫu ([samples/](../../outputs/test_Video1/samples/)):**
   - **0 báo giả trên hàng trăm mái tôn khu dân cư ven sông** (chứng tỏ khả năng loại trừ hậu cảnh mới rất tốt ở ngưỡng `conf = 0.35`).
   - Nhận diện chính xác hàng loạt tàu cá dọc sông (`boat 0.54–0.83`), kể cả tàu nằm xa khuất sau dãy nhà, và bắt đúng ô tô/xe máy nhỏ trên trục đường ven sông.
   - Điểm cần cải thiện thêm: một vài thuyền nhỏ không mui sát bờ còn bị bỏ sót ở ngưỡng `0.35` (sẽ được lượng hóa chính xác khi gán nhãn `Video1.mp4` làm tập Test độc lập).
@@ -80,4 +80,4 @@ Mở rộng dữ liệu Active Learning lên đủ `508` khung hình (`418` ản
 ## 5. Bước tiếp theo trong nhánh `feature/week_3`
 
 1. **Triển khai & đánh giá Multi-Object Tracking:** chạy `v3_al508/weights/best.pt` (`conf = 0.35`) kết hợp **BoT-SORT (CMC)** và **ByteTrack** trên `visdrone_custom.mp4` và `Video1.mp4`, xuất video giữ ID (`#1 → #1`) và chấm bộ thước đo MOT (`HOTA`, `MOTA`, `IDF1`, `IDSW`) trên `gt/gt.txt`.
-2. **Hoàn thiện bộ Test độc lập chống Data Leakage:** trích khung và gán nhãn Ground Truth cho `Video1.mp4` (chỉ dùng để chấm điểm, không đưa vào train) để chốt bảng so sánh cuối cùng chuẩn học thuật `Baseline → v1 → v2_tuned → v3_al508`.
+2. **Hoàn thiện bộ Validation & Test độc lập chống Data Leakage:** Đưa các video UAV độc lập vào 2 thư mục trống `data/raw/custom_videos/val/` và `data/raw/custom_videos/test/`, trích khung bằng `tools/extract_custom_frames.py --split val|test` và gán nhãn Ground Truth (chỉ dùng để đánh giá, tuyệt đối không đưa vào `train/`) để chốt bảng so sánh cuối cùng chuẩn học thuật `Baseline → v1 → v2_tuned → v3_al508`.
