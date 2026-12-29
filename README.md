@@ -2,7 +2,7 @@
 
 Dự án xây dựng, chuẩn hóa dữ liệu và đánh giá hệ thống **Phát hiện và Truy vết đa đối tượng trên video từ Drone/UAV (UAV Video Object Detection & Multi-Object Tracking)**, hướng tới khả năng phát hiện chính xác đối tượng góc nhìn từ trên cao và duy trì nhất quán định danh ID (`#1 → #1`) xuyên suốt video bằng **Kalman Filter** và các thuật toán bám vết hiện đại (`BoT-SORT`, `ByteTrack`, `OC-SORT`).
 
-> **Trạng thái hiện tại:** Đang thực hiện **Tuần 2** trên nhánh `feature/week_2` *(chưa merge vào `main`)* — đã trích xuất `508` khung hình từ `visdrone_custom.mp4`, dựng hạ tầng CVAT Local + pipeline pre-label/propagation và đang rà soát gán nhãn Ground Truth 6 lớp (hoàn thiện phần lớn Job 21, bắt đầu Job 22), đồng thời bổ sung kế hoạch chống rò rỉ dữ liệu video theo góp ý Giảng viên.
+> **Trạng thái hiện tại:** Đã hoàn thiện và merge **Tuần 2 (`feature/week_2`)** vào `main` (`508` khung hình Ground Truth 6 lớp sạch, `33.354` hộp bao, `66` vùng `ignore`, `0` trùng lặp). Hiện đang triển khai **Tuần 3** trên nhánh [`feature/week_3`](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/tree/feature/week_3) *(chưa merge vào `main`)* — đã hoàn tất chấm 2 mốc Baseline 6 lớp, huấn luyện Fine-tune Detection 3 vòng (`v1 → v2_tuned → v3_al508`), phân tích biến đổi trọng số và kiểm thử tổng quát hóa trên video độc lập `Video1.mp4`; bước kế tiếp là **Multi-Object Tracking (`BoT-SORT`/`ByteTrack`)** và chấm điểm Test độc lập chống Data Leakage.
 
 ---
 
@@ -45,7 +45,7 @@ object_dectection_tracking/
 │   │   └── papers_summary.md      # Tóm tắt chi tiết & ký hiệu toán học 18 bài báo
 │   └── report/
 │       ├── week_1_report.md       # Báo cáo Tuần 1: khảo sát & kết quả chạy thử YOLO11m trên visdrone_custom.mp4
-│       ├── week_2_report.md       # Báo cáo Tuần 2 (WIP): pipeline CVAT, tiến độ GT 6 lớp & chống Data Leakage
+│       ├── week_2_report.md       # Báo cáo Tuần 2 (Hoàn thiện): pipeline CVAT, 508 khung GT 6 lớp & xuất YOLO/MOT
 │       ├── Detection/             # Quy ước gán nhãn 6 lớp & báo cáo baseline 4K
 │       ├── Tracking/              # Chuyên đề Kalman Filter & giữ ID (kalman_filter_and_mot.md)
 │       └── experiment_protocol_and_metrics.md  # Quy ước thực nghiệm & tham số đánh giá chuẩn
@@ -54,7 +54,7 @@ object_dectection_tracking/
 │   ├── gt_preview/                # Ảnh xem trước kiểm tra hộp bao GT mẫu (Tuần 2)
 │   └── yolo11m_visdrone_det_img1280_visdrone_custom/  # Kết quả chạy thử baseline Tuần 1 (summary.json, per_frame.csv, samples/)
 ├── src/uav_vod/                   # Package Python: datasets/, metrics/, utils/
-├── tools/                         # Script CLI: run_video_inference.py, extract_custom_frames.py, prelabel_cvat_jobs.py, propagate_cvat_tracks.py, ...
+├── tools/                         # Script CLI: run_video_inference.py, extract_custom_frames.py, prelabel_cvat_jobs.py, propagate_cvat_tracks.py, export_cvat_to_yolo.py, ...
 ├── tests/                         # Unit tests kiểm tra code & cấu hình (pytest)
 ├── weights/
 │   ├── README.md                  # Mô tả trọng số pretrained
@@ -68,7 +68,9 @@ object_dectection_tracking/
 ## Tài liệu đọc nhanh trên GitHub
 
 - **Báo cáo tiến độ Tuần 1 (chạy thử baseline YOLO11m trên `visdrone_custom.mp4`):** [week_1_report.md](docs/report/week_1_report.md)
-- **Báo cáo tiến độ Tuần 2 (pipeline CVAT, tiến độ GT 6 lớp & chống Data Leakage — WIP):** [week_2_report.md](docs/report/week_2_report.md)
+- **Báo cáo hoàn thiện Tuần 2 (pipeline CVAT, bộ `508` khung GT 6 lớp & xuất YOLO/MOT):** [week_2_report.md](docs/report/week_2_report.md)
+- **Báo cáo tiến độ Tuần 3 (đang phát triển trên nhánh `feature/week_3` — Baseline 6 lớp, Fine-tune `v1 → v2_tuned → v3_al508` & test độc lập `Video1.mp4`):** [week_3_report.md (nhánh `feature/week_3`)](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/blob/feature/week_3/docs/report/week_3_report.md)
+- **Báo cáo chấm điểm Baseline 4K (`VisDrone2019-VID` `uav0000268_05773_v`):** [baseline_yolo11m_4k.md](docs/report/Detection/baseline_yolo11m_4k.md)
 - **Hướng dẫn tắt / bật & sao lưu CVAT Docker không mất dữ liệu:** [docs/cvat/README.md](docs/cvat/README.md)
 - **Quy ước gán nhãn 6 lớp & chia 70/10/20 cho `visdrone_custom.mp4`:** [labeling_guidelines_custom.md](docs/report/Detection/labeling_guidelines_custom.md) và [visdrone_custom.yaml](configs/visdrone_custom.yaml)
 - **Tổng quan tham số & thước đo từ 18 bài báo khoa học:** [docs/papers/README.md](docs/papers/README.md) · [references.md](docs/papers/references.md) · [papers_summary.md](docs/papers/papers_summary.md)
