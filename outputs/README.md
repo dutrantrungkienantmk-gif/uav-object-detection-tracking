@@ -10,9 +10,9 @@ Chứa log huấn luyện, kết quả đánh giá định lượng (`summary.js
   - `train/v3_al508/`: Vòng 3 Active Learning từ `508` ảnh (Epoch `7/32`, `418` ảnh train + `66` `ignore`).
 - **Video demo trên `visdrone_custom.mp4`** *(gói `.zip` lưu trên Release [`v0.3-videos`](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/tag/v0.3-videos) vì `> 100 MB`)*:
   - `outputs/yolo11m_visdrone_det_img1280_visdrone_custom/`: Baseline Tuần 1 ([demo_baseline_week1.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_baseline_week1.zip), `191,818` box, `37.3 FPS_det`).
-  - `outputs/v1_demo/`: Vòng 1 ([demo_train_v1.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v1.zip), `364,558` box, `boat: 75,166`, `39.1 FPS_det`).
-  - `outputs/v2_demo/`: Vòng 2 ([demo_train_v2.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v2.zip), `330,624` box, `boat: 75,618`, `35.1 FPS_det`).
-  - `outputs/v3_demo/`: Vòng 3 ([demo_train_v3.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v3.zip), `412,250` box, `boat: 81,916`, `41.8 FPS_det`).
+  - `outputs/test/v1_demo/`: Vòng 1 ([demo_train_v1.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v1.zip), `364,558` box, `boat: 75,166`, `39.1 FPS_det`).
+  - `outputs/test/v2_demo/`: Vòng 2 ([demo_train_v2.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v2.zip), `330,624` box, `boat: 75,618`, `35.1 FPS_det`).
+  - `outputs/test/v3_demo/`: Vòng 3 ([demo_train_v3.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v3.zip), `412,250` box, `boat: 81,916`, `41.8 FPS_det`).
 - **`outputs/test_Video1/`** *(chạy thử trên video độc lập `Video1.mp4`, không train trên video này)*:
   - `Video1_v3_demo.mp4` ([demo_test_Video1_v3.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_test_Video1_v3.zip), `v3_al508`, `conf=0.35`, `1,020` frame = `34s`, `9,201` box: `boat 8,146`, `car 679`, `0` báo giả mái nhà, `17.4 FPS_det`).
 - **`outputs/eval/`** *(chấm điểm định lượng 6 lớp)*:
