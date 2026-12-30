@@ -113,7 +113,7 @@
       "ap50_at_operating_conf": 1.0
     }
   },
-  "weights": "outputs\\train\\yolo11m_visdrone_custom_v1_img1280\\weights\\best.pt",
+  "weights": "weights/finetuned/v1/weights/best.pt",
   "class_map": "custom",
   "source": "data\\processed\\visdrone_custom\\train_splits\\bootstrap_v1_val.txt",
   "imgsz": 1280,
