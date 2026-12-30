@@ -10,7 +10,8 @@ Chứa video kết quả suy luận theo từng phân tập (`demo/`, `train/`, 
   - `train/v1_demo/`: Vòng 1 ([demo_train_v1.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v1.zip), `364,558` box, `boat: 75,166`, `39.1 FPS_det`).
   - `train/v2_demo/`: Vòng 2 ([demo_train_v2.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v2.zip), `330,624` box, `boat: 75,618`, `35.1 FPS_det`).
   - `train/v3_demo/`: Vòng 3 ([demo_train_v3.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v3.zip), `412,250` box, `boat: 81,916`, `41.8 FPS_det`).
-- **`outputs/val/`** *(dành cho video/kết quả chạy trên 4 video độc lập trong `data/raw/custom_videos/val/`)*: hiện chờ chạy sau khi chốt nhãn `val/`.
+- **`outputs/val/`** *(kết quả chạy trên các video độc lập trong `data/raw/custom_videos/val/`)*:
+  - `val/06_Video15s/`: `06_Video15s_v3_demo.mp4` ([demo_val_06_Video15s_v3.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_val_06_Video15s_v3.zip), `v3_al508`, `conf=0.35`, `903` frame = `15.1s`, `32,381` box: `boat 28,671`, `truck 1,300`, `42.1 FPS_det`).
 - **`outputs/test/`** *(kết quả chạy trên các video độc lập trong `data/raw/custom_videos/test/`)*:
   - `test/16_Video34s/`: `16_Video34s_v3_demo.mp4` ([demo_test_16_Video34s_v3.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_test_16_Video34s_v3.zip), `v3_al508`, `conf=0.35`, `1,020` frame = `34s`, `9,201` box: `boat 8,146`, `car 679`, `0` báo giả mái nhà, `17.4 FPS_det`).
 - **`outputs/eval/`** *(chấm điểm định lượng 6 lớp)*:

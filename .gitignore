@@ -33,6 +33,7 @@ outputs/test/16_Video34s/16_Video34s_v3_demo.mp4
 outputs/train/v1_demo/train_v1_demo.mp4
 outputs/train/v2_demo/train_v2_demo.mp4
 outputs/train/v3_demo/train_v3_demo.mp4
+outputs/val/06_Video15s/06_Video15s_v3_demo.mp4
 
 *.onnx
 *.engine
