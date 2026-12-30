@@ -1,8 +1,8 @@
-# Trọng số Mô hình (`weights/`) — Nguồn gốc & Thay đổi khi Fine-tune
+# Trọng số Mô hình (`weights/`) - Nguồn gốc & Thay đổi khi Fine-tune
 
 ## 1. Kiến trúc gốc
 
-- **Mô hình:** **YOLO11** (`YOLO11m`, `YOLO11s`, `YOLO11n`) của **Ultralytics** *(Jocher & Qiu, 2024; AGPL-3.0)* — https://github.com/ultralytics/ultralytics
+- **Mô hình:** **YOLO11** (`YOLO11m`, `YOLO11s`, `YOLO11n`) của **Ultralytics** *(Jocher & Qiu, 2024; AGPL-3.0)* - https://github.com/ultralytics/ultralytics
 - **Phạm vi chỉnh sửa kiến trúc:** Giữ nguyên kiến trúc 231 tầng của `YOLO11m` (`Backbone C3k2/SPPF/C2PSA` tầng `0–10`, `Neck PAN-FPN` tầng `11–22`, đầu `Detect` tầng `23` trên 3 thang `P3/P4/P5`), không sửa mã nguồn lõi `ultralytics`.
 
 ---
@@ -13,9 +13,9 @@ Khai báo tại [configs/models.yaml](../configs/models.yaml):
 
 | Tệp trọng số | Tác giả / Nguồn | Thông số huấn luyện gốc (từ file `.pt`) | Vai trò trong dự án |
 | :--- | :--- | :--- | :--- |
-| **`yolo11m_visdrone.pt`** *(trọng số gốc chính)* | **`dronefreak`** *(Saumya Saksena)* · https://huggingface.co/dronefreak/visdrone-yolo11m | Train từ `yolo11m.pt` trên **VisDrone** (`11` lớp, `100` epoch, `imgsz=1280`, `batch=8`, `20,061,489` tham số, **không có `boat`**) | Baseline 1 và làm điểm khởi tạo cho cả 3 vòng fine-tune `v1`, `v2_tuned`, `v3_al508` (`11 → 6` lớp) |
-| **`yolo11s_coco.pt`** *(đối chứng)* | **Ultralytics `v8.3.0`** · https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11s.pt | Train trên **MS COCO** (`80` lớp — có `boat`, `600` epoch, `imgsz=640`, `batch=128`, `9.46M` tham số) | Baseline 2 (so COCO vs VisDrone) & hỗ trợ gợi ý khung `boat` khi gán nhãn ban đầu |
-| **`yolo11n_visdrone.pt`** *(bản nhẹ)* | **`dronefreak`** · https://huggingface.co/dronefreak/visdrone-yolo11n | Train trên **VisDrone** (`11` lớp, `100` epoch, `imgsz=1280`, `batch=3`, `2.59M` tham số) | Dự phòng để so tốc độ (`FPS`) vs độ chính xác |
+| **`yolo11m_visdrone.pt`** *(trọng số gốc chính)* | **`dronefreak`** *(Saumya Saksena)* - https://huggingface.co/dronefreak/visdrone-yolo11m | Train từ `yolo11m.pt` trên **VisDrone** (`11` lớp, `100` epoch, `imgsz=1280`, `batch=8`, `20,061,489` tham số, **không có `boat`**) | Baseline 1 và làm điểm khởi tạo cho cả 3 vòng fine-tune `v1`, `v2_tuned`, `v3_al508` (`11 → 6` lớp) |
+| **`yolo11s_coco.pt`** *(đối chứng)* | **Ultralytics `v8.3.0`** - https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11s.pt | Train trên **MS COCO** (`80` lớp - có `boat`, `600` epoch, `imgsz=640`, `batch=128`, `9.46M` tham số) | Baseline 2 (so COCO vs VisDrone) & hỗ trợ gợi ý khung `boat` khi gán nhãn ban đầu |
+| **`yolo11n_visdrone.pt`** *(bản nhẹ)* | **`dronefreak`** - https://huggingface.co/dronefreak/visdrone-yolo11n | Train trên **VisDrone** (`11` lớp, `100` epoch, `imgsz=1280`, `batch=3`, `2.59M` tham số) | Dự phòng để so tốc độ (`FPS`) vs độ chính xác |
 
 ---
 

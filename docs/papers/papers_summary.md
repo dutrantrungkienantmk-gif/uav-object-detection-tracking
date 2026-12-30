@@ -4,7 +4,7 @@ Tóm tắt ngắn gọn ý tưởng, kết quả và công thức chính trích 
 
 ---
 
-## Phần I — Tóm tắt từng bài báo
+## Phần I - Tóm tắt từng bài báo
 
 ### Nhóm 1: Nền tảng Object Detection
 
@@ -105,12 +105,12 @@ Tóm tắt ngắn gọn ý tưởng, kết quả và công thức chính trích 
 
 ---
 
-## Phần II — Bảng tra cứu ký hiệu nhanh
+## Phần II - Bảng tra cứu ký hiệu nhanh
 
 ### 1. Detection
 | Ký hiệu | Ý nghĩa ngắn |
 | :--- | :--- |
-| `GT` | Ground Truth — nhãn đáp án thật |
+| `GT` | Ground Truth - nhãn đáp án thật |
 | `IoU` | Tỉ lệ giao trên hợp $\|B_p \cap B_{gt}\| / \|B_p \cup B_{gt}\|$ |
 | `GIoU / SIoU / Inner-IoU` | Các biến thể loss cải tiến từ IoU cho vật nhỏ |
 | `TP / FP / FN` | Bắt đúng / báo sai / bỏ sót |

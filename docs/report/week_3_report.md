@@ -1,6 +1,6 @@
-# Báo cáo Tuần 3 — Baseline 6 Lớp, Fine-tune 3 Vòng (`v1 → v2_tuned → v3_al508`) & Tách Tập Video Độc Lập
+# Báo cáo Tuần 3 - Baseline 6 Lớp, Fine-tune 3 Vòng (`v1 → v2_tuned → v3_al508`) & Tách Tập Video Độc Lập
 
-> **Nhánh:** `feature/week_3` *(đang làm — hoàn tất xuất `val/`, làm `test/` độc lập và chấm Tracking trước khi merge vào `main`)*.
+> **Nhánh:** `feature/week_3` *(đang làm - hoàn tất xuất `val/`, làm `test/` độc lập và chấm Tracking trước khi merge vào `main`)*.
 
 ---
 
@@ -52,7 +52,7 @@ Bảng đầy đủ từng lớp và tham số huấn luyện xem tại [Detecti
 | `v3_al508` (`418` ảnh, `conf ≥ 0.25`) | **`0.8171`** | `0.7136` | **`0.7083`** | `0.7109` | **`57.68%`** | `0.8384` | **`0.7143`** | **`44.2`** |
 | `v3_al508` (`conf ≥ 0.35`, khuyến nghị) | **`0.8171`** | `0.7768` | `0.6690` | `0.7189` | `52.72%` | `0.8384` | **`0.7143`** | **`44.0`** |
 
-### 3.2 Cải thiện ở đoạn cuối cầu cảng (`pier_end_holdout15` — `15` ảnh, `685` GT)
+### 3.2 Cải thiện ở đoạn cuối cầu cảng (`pier_end_holdout15` - `15` ảnh, `685` GT)
 
 Sau khi mở rộng dữ liệu lên đủ `508` ảnh (`418` ảnh train), hạ lặp `bicycle/car` từ `4×/3× → 2×/2×`, hạ `copy_paste` (`0.25 → 0.20`) và thêm `66` vùng `ignore` (xe lu đỏ):
 
@@ -77,15 +77,15 @@ Chạy thuần suy luận `v3_al508` (`conf = 0.35`, `imgsz = 1280`) trên video
 
 ---
 
-## 5. Cập nhật ngày 29/12/2026 — Chia 19 video 70/10/20 & gán nhãn `val/` độc lập
+## 5. Cập nhật ngày 29/12/2026 - Chia 19 video 70/10/20 & gán nhãn `val/` độc lập
 
 - **Dọn kho mã nguồn (trên cả `main` và `feature/week_3`):** đồng bộ trạng thái Tuần 3 lên `main`; xóa toàn bộ comment thừa trong `configs/*.yaml`, `tools/*.py`, `.gitignore`, `requirements.txt` (`pytest 12/12` pass).
 - **Chia 19 video theo địa điểm (`593.8s`, tỷ lệ `69.9% / 10.0% / 20.1%`):**
   - Gom `508` ảnh GT của `visdrone_custom.mp4` vào `data/processed/visdrone_custom/train/` và sửa lại đường dẫn trong `train_splits/` cùng `configs/train_visdrone_custom_v3.yaml`.
   - Xem trực quan 18 video UAV mới, giữ nguyên **5 cặp trùng địa điểm** (`01+17`, `03+10`, `04+07`, `05+06`, `16+18`) trong cùng phân tập:
     - **`train/` (`11` video, `415.4s`, `69.9%`):** `visdrone_custom.mp4` (`508` ảnh GT) + `01, 03, 08, 09, 10, 11, 12, 13, 14, 17`.
-    - **`val/` (`4` video độc lập, `59.2s`, `10.0%`):** `04_Video14s`, `05_Video15s`, `06_Video15s`, `07_Video16s` — đã trích **`81` ảnh**.
-    - **`test/` (`4` video độc lập, `119.2s`, `20.1%`):** `02_Video10s`, `15_Video31s`, `16_Video34s`, `18_Video44s` — đã trích **`151` ảnh**.
+    - **`val/` (`4` video độc lập, `59.2s`, `10.0%`):** `04_Video14s`, `05_Video15s`, `06_Video15s`, `07_Video16s` - đã trích **`81` ảnh**.
+    - **`test/` (`4` video độc lập, `119.2s`, `20.1%`):** `02_Video10s`, `15_Video31s`, `16_Video34s`, `18_Video44s` - đã trích **`151` ảnh**.
 - **Pre-label & kiểm định 4 Job `val/` trên CVAT (`81` ảnh):**
   - Chạy pre-label cắt lát 2×2 kết hợp `yolo11m_visdrone` + `v3_al508` + `COCO`, tắt hoàn toàn nội suy khung ảo (`max_age = 0`) để không tạo box rỗng khi drone di chuyển.
   - Soi lại bằng ảnh thu nhỏ và phóng to: xóa các box giả (bóng nước, xe đẩy sắt, vũng cát, ghế/dù bãi biển, tàu nhận nhầm xe tải), thu gọn vùng `ignore` ở `Job #29` và khoanh `ignore` cho đám đông xa `< 12×12 px`.

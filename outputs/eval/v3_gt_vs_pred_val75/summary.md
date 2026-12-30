@@ -1,10 +1,10 @@
-# Kết quả đánh giá `v3_al508` — 75 khung hình (`bootstrap_v3_val`)
+# Kết quả đánh giá `v3_al508` - 75 khung hình (`bootstrap_v3_val`)
 
 - **Model:** `weights/finetuned/v3_al508/weights/best.pt`
 - **Nguồn:** `bootstrap_v3_val.txt` (`75` ảnh `1920×1080`, trung bình `61.43` vật thể/ảnh)
-- **Thiết lập:** `imgsz=1280` · `conf=0.35` (`mAP` đo tại `0.001`) · `IoU=0.50` · `NMS=0.45` · `max_det=500`
+- **Thiết lập:** `imgsz=1280` | `conf=0.35` (`mAP` đo tại `0.001`) | `IoU=0.50` | `NMS=0.45` | `max_det=500`
 - **Tốc độ:** `28.9 ms/ảnh` (`34.6 FPS`)
-- **Dữ liệu gốc:** [summary.json](./summary.json) · [per_frame.csv](./per_frame.csv) · [ảnh đối chiếu](./gt_vs_pred/)
+- **Dữ liệu gốc:** [summary.json](./summary.json) | [per_frame.csv](./per_frame.csv) | [ảnh đối chiếu](./gt_vs_pred/)
 
 ---
 
@@ -41,14 +41,14 @@ Dự đoán (Pred): 4,013 vật thể  =  3,174 bắt đúng (TP)  +    839 báo
 | **Tổng / TB** | **4,607** | **4,013** | **3,174** | **839** | **1,433** | **79.1%** | **68.9%** | **73.6%** | **80.0%** | **4.30 px** | **3.46 px** |
 
 Độ lệch khung trên `3,174` box đúng (ảnh `1920×1080`):
-- **Lệch tâm:** TB `4.30 px` · Trung vị `2.45 px` · P90 `9.40 px`
-- **Lệch 4 cạnh:** TB `3.46 px` · Trung vị `2.21 px`
+- **Lệch tâm:** TB `4.30 px` | Trung vị `2.45 px` | P90 `9.40 px`
+- **Lệch 4 cạnh:** TB `3.46 px` | Trung vị `2.21 px`
 
 ---
 
 ## 3. Lỗi nằm ở đâu?
 
-### Báo sai — `839` FP
+### Báo sai - `839` FP
 
 ```text
 Nhầm nền (background)   ██████████░░░░░░░░░░   426  (50.8%)
@@ -59,7 +59,7 @@ Trùng box (duplicate)   ▏░░░░░░░░░░░░░░░░░�
 
 Các ca nhầm lớp (`42` ca): `motorbike` ← `person` (**31**), `motorbike` ← `bicycle` (3), `person` ← `motorbike` (3), `motorbike` ← `boat` (3), `boat` ← `motorbike` (2).
 
-### Bỏ sót — `1,433` FN
+### Bỏ sót - `1,433` FN
 
 ```text
 Nhỏ (< 32×32 px)        ██████████████░░░░░░ 1,028  (71.7%)
@@ -81,13 +81,13 @@ Lớn (≥ 96×96 px)        █░░░░░░░░░░░░░░░░
 
 ### Ảnh đối chiếu thực tế
 
-Màu trên ảnh: **xanh lá** = GT · **xanh dương** = TP · **vàng** = FN (bỏ sót) · **đỏ** = FP nền · **cam** = FP lệch khung.
+Màu trên ảnh: **xanh lá** = GT | **xanh dương** = TP | **vàng** = FN (bỏ sót) | **đỏ** = FP nền | **cam** = FP lệch khung.
 
-**Khối 1 — `frame_1167` (`GT 23` · `Pred 24` · `TP 22` · `FP 2` · `FN 1` · `F1 93.6%`)**
+**Khối 1 - `frame_1167` (`GT 23` | `Pred 24` | `TP 22` | `FP 2` | `FN 1` | `F1 93.6%`)**
 ![frame_1167](./gt_vs_pred/006_train_frame_1167_gt_vs_pred.jpg)
 
-**Khối 2 — `frame_3862` (`GT 81` · `Pred 70` · `TP 58` · `FP 12` · `FN 23` · `F1 76.8%`)**
+**Khối 2 - `frame_3862` (`GT 81` | `Pred 70` | `TP 58` | `FP 12` | `FN 23` | `F1 76.8%`)**
 ![frame_3862](./gt_vs_pred/051_train_frame_3862_gt_vs_pred.jpg)
 
-**Khối 3 — `frame_5520` (`GT 49` · `Pred 45` · `TP 42` · `FP 3` · `FN 7` · `F1 89.4%`)**
+**Khối 3 - `frame_5520` (`GT 49` | `Pred 45` | `TP 42` | `FP 3` | `FN 7` | `F1 89.4%`)**
 ![frame_5520](./gt_vs_pred/070_test_frame_5520_gt_vs_pred.jpg)

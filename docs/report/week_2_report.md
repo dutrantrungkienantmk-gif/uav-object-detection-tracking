@@ -1,4 +1,4 @@
-# Báo cáo Tuần 2 — Dựng CVAT & Gán Nhãn Ground Truth 6 Lớp (`508` Khung Hình)
+# Báo cáo Tuần 2 - Dựng CVAT & Gán Nhãn Ground Truth 6 Lớp (`508` Khung Hình)
 
 > **Nhánh:** `feature/week_2` (đã hoàn thành và merge vào `main`).
 >
@@ -30,7 +30,7 @@ Từ video gốc `visdrone_custom.mp4` (`1920 × 1080`, `30 FPS`, `5,746` frame,
 | Task 5 | `0.0s – 132.0s` | `1 – 3961` | `361` | Job 21 (`0..99`), Job 22 (`100..199`), Job 23 (`200..299`), Job 24 (`300..360`) |
 | Task 6 | `135.0s – 151.87s` | `4051 – 4557` | `47` | Job 25 (`0..46`) |
 | Task 7 | `155.0s – 191.3s` | `4651 – 5740` | `100` | Job 26 (`0..99`) |
-| **Tổng** | — | — | **`508`** | **6 Jobs (đã kiểm định sạch)** |
+| **Tổng** | - | - | **`508`** | **6 Jobs (đã kiểm định sạch)** |
 
 *(Ghi chú chuyển sang Tuần 3: theo góp ý của giảng viên về chống rò rỉ dữ liệu cùng bối cảnh, toàn bộ `508` ảnh từ `visdrone_custom.mp4` đã được gom chung vào `data/processed/visdrone_custom/train/`, còn `val/` và `test/` dùng các video UAV độc lập khác.)*
 

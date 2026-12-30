@@ -2,7 +2,7 @@
 
 Tài liệu đối chiếu **2 mốc Baseline pretrained** (`yolo11m_visdrone.pt`, `yolo11s_coco.pt`) với **3 vòng Fine-tune YOLO11m 6 lớp** (`v1`, `v2_tuned`, `v3_al508`) trên cùng bộ chỉ số chuẩn ([experiment_protocol_and_metrics.md](../experiment_protocol_and_metrics.md)).
 
-> **Lưu ý về phạm vi tập kiểm định nội bộ:** Hai tập `bootstrap_v1_val` (`60` ảnh, `3,922` GT) và `pier_end_holdout15` (`15` ảnh, `685` GT) được tách thành các khối liền nhau có vùng đệm `3` frame từ cùng video `visdrone_custom.mp4` để so sánh nhanh giữa các vòng train. Đây **chưa phải kết quả đánh giá cuối chống rò rỉ dữ liệu** — điểm cuối sẽ được chấm lại trên 4 video `val/` (`81` ảnh) và 4 video `test/` (`151` ảnh) hoàn toàn độc lập bằng cùng script [eval_custom_detector.py](../../../tools/eval_custom_detector.py).
+> **Lưu ý về phạm vi tập kiểm định nội bộ:** Hai tập `bootstrap_v1_val` (`60` ảnh, `3,922` GT) và `pier_end_holdout15` (`15` ảnh, `685` GT) được tách thành các khối liền nhau có vùng đệm `3` frame từ cùng video `visdrone_custom.mp4` để so sánh nhanh giữa các vòng train. Đây **chưa phải kết quả đánh giá cuối chống rò rỉ dữ liệu** - điểm cuối sẽ được chấm lại trên 4 video `val/` (`81` ảnh) và 4 video `test/` (`151` ảnh) hoàn toàn độc lập bằng cùng script [eval_custom_detector.py](../../../tools/eval_custom_detector.py).
 
 ---
 
@@ -11,7 +11,7 @@ Tài liệu đối chiếu **2 mốc Baseline pretrained** (`yolo11m_visdrone.pt
 ### 1.1 Trọng số gốc
 - **Kiến trúc:** `YOLO11m` / `YOLO11s` của Ultralytics (2024), giữ nguyên 231 tầng (`Backbone C3k2/SPPF/C2PSA`, `Neck PAN-FPN`, đầu `Detect` `P3/P4/P5`), không sửa mã nguồn thư viện.
 - **Trọng số khởi tạo chính (`weights/pretrained/yolo11m_visdrone.pt`):** do `dronefreak` (Saumya Saksena) huấn luyện trên **VisDrone** (`11` lớp, `100` epoch, `imgsz=1280`, `20,061,489` tham số, **không có `boat`**).
-- **Trọng số đối chứng (`weights/pretrained/yolo11s_coco.pt`):** bản chính thức Ultralytics `v8.3.0` train trên **MS COCO** (`80` lớp — có `boat`, `imgsz=640`, `9.46M` tham số).
+- **Trọng số đối chứng (`weights/pretrained/yolo11s_coco.pt`):** bản chính thức Ultralytics `v8.3.0` train trên **MS COCO** (`80` lớp - có `boat`, `imgsz=640`, `9.46M` tham số).
 
 ### 1.2 Các điểm sửa so với bản gốc
 1. **Đổi đầu ra phân loại `11 → 6` lớp & fine-tune toàn mạng** (xem chi tiết từng tensor tại [weights/README.md](../../../weights/README.md)):
@@ -28,7 +28,7 @@ Tài liệu đối chiếu **2 mốc Baseline pretrained** (`yolo11m_visdrone.pt
 | Kiến trúc lõi (`YOLO11m`, 231 tầng) | Gốc | Giữ nguyên | Giữ nguyên | Giữ nguyên | Không sửa mã nguồn lõi |
 | Số lớp đầu ra (`Detect.cv3.*.2`) | `11` (không có `boat`) | `6` (thêm `boat`) | `6` | `6` | Phù hợp bối cảnh cảng cá / ven biển |
 | Tổng tham số | `20,061,489` | `20,057,634` | `20,057,634` | `20,057,634` | Giảm `3,855` tham số ở lớp cuối |
-| Cấu hình YAML | — | [v1](../../../configs/train_visdrone_custom.yaml) | [v2](../../../configs/train_visdrone_custom_v2.yaml) | [v3](../../../configs/train_visdrone_custom_v3.yaml) | — |
+| Cấu hình YAML | - | [v1](../../../configs/train_visdrone_custom.yaml) | [v2](../../../configs/train_visdrone_custom_v2.yaml) | [v3](../../../configs/train_visdrone_custom_v3.yaml) | - |
 | Dữ liệu train | VisDrone đường phố | `292` ảnh | `292` ảnh | **`418` ảnh** (`+66` `ignore`) | Thêm đoạn cầu cảng & hard-negative xe lu đỏ |
 | Lặp lớp hiếm (`oversampling`) | Không | Tự động (`≤3×`) | `bicycle 4×`, `car 3×` | **`bicycle 2×`, `car 2×`** | Hạ về `2×` ở `v3` để hết overfit `bicycle` |
 | `optimizer` | `SGD` | `AdamW` | `AdamW` | `AdamW` | Ổn định hơn khi fine-tune tập nhỏ |
@@ -47,9 +47,9 @@ Tài liệu đối chiếu **2 mốc Baseline pretrained** (`yolo11m_visdrone.pt
   - `yolo11m_visdrone`: `{0,1 → person, 2 → bicycle, 3 → car, 5 → truck, 9 → motorbike}` (bỏ lớp ngoài 6 lớp; không có `boat`).
   - `yolo11s_coco`: `{0 → person, 8 → boat, 3 → motorbike, 1 → bicycle, 7 → truck, 2 → car}`.
 - **File kết quả:**
-  - Baseline: [baseline_visdrone](../../../outputs/eval/baseline_visdrone/summary.json) · [baseline_coco](../../../outputs/eval/baseline_coco/summary.json)
-  - `v1` & `v2`: [v1_val60](../../../outputs/eval/v1_val60/summary.json) · [v2_val60](../../../outputs/eval/v2_val60/summary.json) · [v2_pier15](../../../outputs/eval/v2_pier15/summary.json)
-  - `v3_al508`: [v3_val60](../../../outputs/eval/v3_val60/summary.json) · [v3_pier15](../../../outputs/eval/v3_pier15/summary.json) · [v3_val75](../../../outputs/eval/v3_val75/summary.json) · báo cáo trực quan `75` ảnh [summary.md](../../../outputs/eval/v3_gt_vs_pred_val75/summary.md) ([per_frame.csv](../../../outputs/eval/v3_gt_vs_pred_val75/per_frame.csv))
+  - Baseline: [baseline_visdrone](../../../outputs/eval/baseline_visdrone/summary.json) | [baseline_coco](../../../outputs/eval/baseline_coco/summary.json)
+  - `v1` & `v2`: [v1_val60](../../../outputs/eval/v1_val60/summary.json) | [v2_val60](../../../outputs/eval/v2_val60/summary.json) | [v2_pier15](../../../outputs/eval/v2_pier15/summary.json)
+  - `v3_al508`: [v3_val60](../../../outputs/eval/v3_val60/summary.json) | [v3_pier15](../../../outputs/eval/v3_pier15/summary.json) | [v3_val75](../../../outputs/eval/v3_val75/summary.json) | báo cáo trực quan `75` ảnh [summary.md](../../../outputs/eval/v3_gt_vs_pred_val75/summary.md) ([per_frame.csv](../../../outputs/eval/v3_gt_vs_pred_val75/per_frame.csv))
 
 ---
 
@@ -81,10 +81,10 @@ Tài liệu đối chiếu **2 mốc Baseline pretrained** (`yolo11m_visdrone.pt
 | FN vật lớn (`≥96×96 px`, chủ yếu thuyền) | `82` | **`25`** | giảm `69.5%` |
 | Precision / Recall / F1 | `0.9187` / `0.5942` / `0.7216` | `0.8338` / **`0.8350`** / **`0.8344`** | Recall `+24.1%`, F1 `+11.3%` |
 | Small Recall (`<32×32 px`) | `46.27%` | **`72.64%`** | `+26.4%` |
-| `boat` (`192` GT) — R / F1 / AP@50 | `27.1%` / `0.377` / `0.3328` | **`77.1%` / `0.771` / `0.8063`** | AP@50 `+47.35%` |
-| `person` (`150` GT) — R / F1 / AP@50 | `58.7%` / `0.730` / `0.7489` | **`72.0%` / `0.783` / `0.7581`** | Recall `+13.3%` |
-| `motorbike` (`326` GT) — R / F1 / AP@50 | `78.2%` / `0.876` / `0.9274` | **`92.6%` / `0.890` / `0.9520`** | Recall `+14.4%` |
-| `truck` (`15` GT) — R / F1 / AP@50 | `73.3%` / `0.846` / `0.7988` | **`93.3%` / `0.933` / `0.9333`** | AP@50 `+13.5%` |
+| `boat` (`192` GT) - R / F1 / AP@50 | `27.1%` / `0.377` / `0.3328` | **`77.1%` / `0.771` / `0.8063`** | AP@50 `+47.35%` |
+| `person` (`150` GT) - R / F1 / AP@50 | `58.7%` / `0.730` / `0.7489` | **`72.0%` / `0.783` / `0.7581`** | Recall `+13.3%` |
+| `motorbike` (`326` GT) - R / F1 / AP@50 | `78.2%` / `0.876` / `0.9274` | **`92.6%` / `0.890` / `0.9520`** | Recall `+14.4%` |
+| `truck` (`15` GT) - R / F1 / AP@50 | `73.3%` / `0.846` / `0.7988` | **`93.3%` / `0.933` / `0.9333`** | AP@50 `+13.5%` |
 | Báo nhầm xe lu đỏ (`ignore`) → `boat` | Có (`0.77`) | **`0`** | Không còn báo nhầm |
 
 ---
@@ -93,7 +93,7 @@ Tài liệu đối chiếu **2 mốc Baseline pretrained** (`yolo11m_visdrone.pt
 
 *(`AP@50` đo tại `conf ≥ 0.001`; `TP/FP/FN/P/R/F1` đo tại `conf ≥ 0.25`.)*
 
-### 3.1 Baseline 1 — `yolo11m_visdrone.pt`
+### 3.1 Baseline 1 - `yolo11m_visdrone.pt`
 
 | Lớp | GT | TP | FP | FN | Precision | Recall | F1 | AP@50 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -106,7 +106,7 @@ Tài liệu đối chiếu **2 mốc Baseline pretrained** (`yolo11m_visdrone.pt
 
 *Nhầm lớp (`27` ca):* `bicycle → motorbike` (`11`), `motorbike → person` (`8`), `person → motorbike` (`6`), `motorbike → bicycle` (`2`).
 
-### 3.2 Baseline 2 — `yolo11s_coco.pt`
+### 3.2 Baseline 2 - `yolo11s_coco.pt`
 
 | Lớp | GT | TP | FP | FN | Precision | Recall | F1 | AP@50 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -160,7 +160,7 @@ Tài liệu đối chiếu **2 mốc Baseline pretrained** (`yolo11m_visdrone.pt
 
 ## 4. Nhận xét rút ra & bước tiếp theo
 
-1. **Khởi tạo từ VisDrone vượt trội COCO cho ảnh UAV:** bản COCO chỉ đạt `Small Recall = 6.38%`, còn khởi tạo từ `yolo11m_visdrone` giữ được độ nhạy vật nhỏ (`57.68%` trên `val60`, `72.64%` ở cuối cầu cảng) và học tốt thêm lớp `boat`.
+1. **Khởi tạo từ VisDrone tốt hơn rõ so với COCO cho ảnh UAV:** bản COCO chỉ đạt `Small Recall = 6.38%`, còn khởi tạo từ `yolo11m_visdrone` giữ được độ nhạy vật nhỏ (`57.68%` trên `val60`, `72.64%` ở cuối cầu cảng) và học tốt thêm lớp `boat`.
 2. **Tác dụng của vòng `v3_al508`:**
    - Mở rộng lên `418` ảnh train + `66` `ignore` giúp `boat AP@50` ở cuối cầu cảng tăng từ `0.3328 → 0.8063`, `FN` giảm `59.4%` và hết báo nhầm xe lu đỏ.
    - Hạ lặp lớp hiếm `4× → 2×` kéo `bicycle AP@50` từ `0.2381 → 0.7143`, đưa `mAP@50` 6 lớp lên `0.8171`.

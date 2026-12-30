@@ -9,7 +9,7 @@ Tài liệu tóm tắt cơ sở toán học của **Kalman Filter** và so sánh
 Detector đơn khung hình (YOLO11, YOLOX, UAV-DETR) xử lý từng frame $I_1, I_2, \dots, I_T$ độc lập nhau và không nhớ frame trước:
 - Ở frame 1, detector trả về danh sách `[box_A, box_B, box_C]`; xe A tình cờ đứng đầu nên mang số `#1`.
 - Sang frame 2, chỉ cần có xe mới vào khung hoặc `conf` của xe A đổi nhẹ khiến thứ tự sau NMS thay đổi, xe A lập tức biến thành `#3` hoặc `#4`.
-- Lỗi nhảy ID (**ID Switch — `IDSW`**) làm đếm trùng phương tiện và đứt quỹ đạo di chuyển.
+- Lỗi nhảy ID (**ID Switch - `IDSW`**) làm đếm trùng phương tiện và đứt quỹ đạo di chuyển.
 
 **Mục tiêu của MOT:** nối các box giữa các frame liên tiếp sao cho mỗi vật thể giữ nguyên đúng 1 ID (`#1` ở frame 1 → `#1` ở frame $T$), kể cả khi drone rung lắc hoặc vật bị che khuất vài khung hình.
 
@@ -21,8 +21,8 @@ Detector đơn khung hình (YOLO11, YOLOX, UAV-DETR) xử lý từng frame $I_1,
 
 ### 2.1 Vector trạng thái của một track
 Mỗi vật thể đang bám được lưu bằng vector trạng thái $\mathbf{x}_k$ và ma trận hiệp phương sai sai số $P_k$:
-- **SORT (7 chiều):** $\mathbf{x} = [u, v, s, r, \dot{u}, \dot{v}, \dot{s}]^\top$ — tâm $(u,v)$, diện tích $s=wh$, tỉ lệ $r=w/h$ (coi như không đổi) và vận tốc.
-- **BoT-SORT (8 chiều, phù hợp cho UAV):** $\mathbf{x} = [x_c, y_c, w, h, \dot{x}_c, \dot{y}_c, \dot{w}, \dot{h}]^\top$ — ước lượng trực tiếp cả $w$ và $h$ nên ít lệch khung khi drone đổi độ cao.
+- **SORT (7 chiều):** $\mathbf{x} = [u, v, s, r, \dot{u}, \dot{v}, \dot{s}]^\top$ - tâm $(u,v)$, diện tích $s=wh$, tỉ lệ $r=w/h$ (coi như không đổi) và vận tốc.
+- **BoT-SORT (8 chiều, phù hợp cho UAV):** $\mathbf{x} = [x_c, y_c, w, h, \dot{x}_c, \dot{y}_c, \dot{w}, \dot{h}]^\top$ - ước lượng trực tiếp cả $w$ và $h$ nên ít lệch khung khi drone đổi độ cao.
 
 ### 2.2 Mô hình vận tốc không đổi
 Giữa 2 frame liên tiếp ở 30 FPS ($\Delta t \approx 33.3\text{ ms}$), chuyển động của vật thể có thể xấp xỉ tuyến tính:
@@ -79,7 +79,7 @@ Giả sử một xe ô tô đi sang phải `+10 px/frame`:
 | **BoT-SORT** | `17_Aharon2022` | KF 8D + **CMC** + ByteTrack 2 tầng + tùy chọn Re-ID | **Phù hợp nhất cho UAV**, tích hợp sẵn trong Ultralytics (`botsort.yaml`) | Bước CMC tốn thêm vài ms/frame (nên chọn `sparseOptFlow`) |
 
 ### Vì sao cần Camera Motion Compensation (CMC) trên drone?
-Khi drone xoay góc chỉ $2^\circ$, toàn khung hình có thể trượt `50–100 px` trong 1 frame — lớn hơn cả chiều ngang một chiếc xe hay người. Nếu không bù chuyển động nền, box dự đoán của Kalman bị lệch hẳn (`IoU = 0`), làm cả khung hình đồng loạt nhảy ID.
+Khi drone xoay góc chỉ $2^\circ$, toàn khung hình có thể trượt `50–100 px` trong 1 frame - lớn hơn cả chiều ngang một chiếc xe hay người. Nếu không bù chuyển động nền, box dự đoán của Kalman bị lệch hẳn (`IoU = 0`), làm cả khung hình đồng loạt nhảy ID.
 
 **BoT-SORT** ước lượng ma trận biến đổi Affine $M_{k-1}^k = [A_{2\times 2} \mid T_{2\times 1}]$ giữa nền 2 frame liên tiếp (*sparse optical flow + RANSAC*), rồi chiếu trạng thái Kalman sang tọa độ frame mới trước khi ghép cặp:
 $$\hat{\mathbf{x}}'_{k|k-1} = \tilde{M}_{k-1}^k \hat{\mathbf{x}}_{k|k-1} + \tilde{T}_{k-1}^k, \qquad P'_{k|k-1} = \tilde{M}_{k-1}^k P_{k|k-1} (\tilde{M}_{k-1}^k)^\top$$
@@ -92,11 +92,11 @@ $$\hat{\mathbf{x}}'_{k|k-1} = \tilde{M}_{k-1}^k \hat{\mathbf{x}}_{k|k-1} + \tild
 
 | Chỉ số | Công thức / Ý nghĩa |
 | :--- | :--- |
-| **`HOTA`** | $\sqrt{\text{DetA} \cdot \text{AssA}}$ trung bình theo $\alpha \in [0.05, 0.95]$ — đo cân bằng phát hiện (`DetA`) và giữ ID (`AssA`) |
+| **`HOTA`** | $\sqrt{\text{DetA} \cdot \text{AssA}}$ trung bình theo $\alpha \in [0.05, 0.95]$ - đo cân bằng phát hiện (`DetA`) và giữ ID (`AssA`) |
 | `DetA` / `AssA` / `LocA` | Thành phần phân rã của HOTA để biết lỗi nằm ở detector hay ở tracker |
-| **`IDSW`** (`IDS`) | Số lần đổi ID của 1 vật thể (`#1 → #3`) — càng gần `0` càng tốt |
-| **`IDF1`** (`IDP`, `IDR`) | $\frac{2\cdot\text{IDTP}}{2\cdot\text{IDTP} + \text{IDFP} + \text{IDFN}}$ — tỷ lệ giữ đúng 1 ID xuyên suốt video |
-| `MOTA` / `MOTP` | $1 - \frac{\sum(\text{FN}+\text{FP}+\text{IDSW})}{\sum \text{GT}}$ — chuẩn CLEAR-MOT cổ điển |
+| **`IDSW`** (`IDS`) | Số lần đổi ID của 1 vật thể (`#1 → #3`) - càng gần `0` càng tốt |
+| **`IDF1`** (`IDP`, `IDR`) | $\frac{2\cdot\text{IDTP}}{2\cdot\text{IDTP} + \text{IDFP} + \text{IDFN}}$ - tỷ lệ giữ đúng 1 ID xuyên suốt video |
+| `MOTA` / `MOTP` | $1 - \frac{\sum(\text{FN}+\text{FP}+\text{IDSW})}{\sum \text{GT}}$ - chuẩn CLEAR-MOT cổ điển |
 | `Frag` / `MT` / `ML` | Số lần đứt quỹ đạo; tỷ lệ bám $\ge 80\%$ / $< 20\%$ thời gian xuất hiện |
 
 ---

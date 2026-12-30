@@ -27,7 +27,7 @@ File `.cvat/docker-compose.override.yml` mount sẵn thư mục `data/processed/
 
 ## 3. Tắt CVAT an toàn
 
-### Cách 1 — Tạm dừng nhanh (dùng hàng ngày)
+### Cách 1 - Tạm dừng nhanh (dùng hàng ngày)
 Giải phóng RAM/CPU, hôm sau bật lại mất ~5–10 giây:
 - **CMD** *(cần `/d` để đổi ổ đĩa sang `D:`)*:
   ```cmd
@@ -40,7 +40,7 @@ Giải phóng RAM/CPU, hôm sau bật lại mất ~5–10 giây:
   docker compose -p cvat stop
   ```
 
-### Cách 2 — Dừng và gỡ container (vẫn giữ nguyên Volume)
+### Cách 2 - Dừng và gỡ container (vẫn giữ nguyên Volume)
 Dùng khi sửa `docker-compose.override.yml`:
 ```powershell
 cd d:\object_dectection_tracking\.cvat

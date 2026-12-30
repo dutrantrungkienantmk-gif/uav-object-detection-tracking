@@ -41,20 +41,20 @@ Khi so sánh với benchmark gốc VisDrone (Zhu et al., IEEE TPAMI), giữ đú
 
 ## 2. Bộ chỉ số đánh giá (3 nhóm)
 
-### Nhóm A — Phát hiện đối tượng (Detection)
+### Nhóm A - Phát hiện đối tượng (Detection)
 
 | Chỉ số | Công thức / Định nghĩa | Ý nghĩa |
 | :--- | :--- | :--- |
-| `IoU` / `Mean IoU (TP)` | $\frac{|B_p \cap B_{gt}|}{|B_p \cup B_{gt}|}$ | Độ chồng khít của các khung đoán đúng |
+| `IoU` / `Mean IoU (TP)` | $\frac{\lvert B_p \cap B_{gt}\rvert}{\lvert B_p \cup B_{gt}\rvert}$ | Độ chồng khít của các khung đoán đúng |
 | `TP`, `FP`, `FN` | Khớp 1–1 tại `IoU ≥ 0.50`, `conf ≥ 0.25` (hoặc `0.35`) | Số vật bắt đúng / báo sai / bỏ sót |
 | Phân loại `FP` (4 loại) | `FP_BG` (`IoU < 0.1`), `FP_LOC` (`0.1 ≤ IoU < 0.5`), `FP_CLS` (nhầm lớp), `FP_DUP` (trùng box) | Biết lỗi đến từ nền, lệch khung hay nhầm lớp |
 | Phân loại `FN` (3 cỡ) | `FN_S` (`<32² px`), `FN_M` (`32²–96² px`), `FN_L` (`≥96² px`) | Biết mô hình sót chủ yếu ở vật nhỏ, vừa hay lớn |
 | `Precision`, `Recall`, `F1` | $P = \frac{\text{TP}}{\text{TP}+\text{FP}}$, $R = \frac{\text{TP}}{\text{TP}+\text{FN}}$, $F1 = \frac{2PR}{P+R}$ | Độ chuẩn, độ bắt đủ và cân bằng giữa 2 số tại ngưỡng chạy thực tế |
 | `mAP@50`, `mAP@50:95` | Diện tích dưới đường cong P–R tại `conf ≥ 0.001`, `max_det = 500` | Chỉ số chuẩn để so sánh với bài báo khác |
 | `Small Recall`, `AR@500` | Recall riêng nhóm diện tích `< 32×32 px`; độ phủ với tối đa `500` box/ảnh | Đo trực tiếp hiệu quả trên vật thể nhỏ góc UAV |
-| `Cardinality MAE` | $\frac{1}{T}\sum_t \big||\hat{G}_t| - |G_t|\big|$ | Sai số đếm trung bình mỗi khung hình |
+| `Cardinality MAE` | $\frac{1}{T}\sum_t \big\lvert \lvert \hat{G}_t\rvert - \lvert G_t\rvert \big\rvert$ | Sai số đếm trung bình mỗi khung hình |
 
-### Nhóm B — Bám vết & giữ ID (Multi-Object Tracking)
+### Nhóm B - Bám vết & giữ ID (Multi-Object Tracking)
 
 Đo khả năng giữ nguyên cùng một ID (`#1 → #1`) xuyên suốt video:
 
@@ -63,11 +63,11 @@ Khi so sánh với benchmark gốc VisDrone (Zhu et al., IEEE TPAMI), giữ đú
 | **`HOTA`** | $\text{HOTA}_\alpha = \sqrt{\text{DetA}_\alpha \cdot \text{AssA}_\alpha}$ (trung bình $\alpha \in [0.05, 0.95]$) | Chỉ số MOT chính, cân bằng giữa phát hiện (`DetA`) và giữ ID (`AssA`) |
 | `DetA`, `AssA`, `LocA` | Thành phần tách ra từ HOTA | Cho biết lỗi nằm ở detector (`DetA`) hay ở bước nối ID (`AssA`) |
 | **`IDF1`** (`IDP`, `IDR`) | $\frac{2\cdot\text{IDTP}}{2\cdot\text{IDTP} + \text{IDFP} + \text{IDFN}}$ | Tỷ lệ frame mà vật thể giữ đúng 1 ID xuyên suốt video |
-| **`IDSW`** (`IDS`) | Số lần 1 vật thể thật bị nhảy sang ID khác (`#1 → #3`) | Đo trực tiếp lỗi nhảy ID — càng nhỏ càng tốt |
+| **`IDSW`** (`IDS`) | Số lần 1 vật thể thật bị nhảy sang ID khác (`#1 → #3`) | Đo trực tiếp lỗi nhảy ID - càng nhỏ càng tốt |
 | `MOTA`, `MOTP` | $\text{MOTA} = 1 - \frac{\sum(\text{FN}+\text{FP}+\text{IDSW})}{\sum \text{GT}}$ | Chuẩn CLEAR-MOT cổ điển của VisDrone/UAVDT |
 | `Frag`, `MT/PT/ML`, `FAF` | Số lần đứt track; tỷ lệ bám $\ge 80\%$ / $20\text{–}80\%$ / $< 20\%$; FP TB/frame | Đo độ liền mạch của quỹ đạo |
 
-### Nhóm C — Tốc độ & chi phí tính toán
+### Nhóm C - Tốc độ & chi phí tính toán
 
 | Chỉ số | Đơn vị | Ý nghĩa |
 | :--- | :---: | :--- |

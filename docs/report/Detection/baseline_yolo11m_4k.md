@@ -1,4 +1,4 @@
-# Baseline Tham chiếu 4K — `yolo11m_visdrone` trên chuỗi `uav0000268_05773_v`
+# Baseline Tham chiếu 4K - `yolo11m_visdrone` trên chuỗi `uav0000268_05773_v`
 
 Kết quả đo nhanh ở Tuần 1 nhằm kiểm tra khả năng của bản gốc `yolo11m_visdrone` trên chuỗi video chuẩn 4K của `VisDrone2019-VID` (chưa fine-tune, chưa bật Tracking).
 
@@ -18,8 +18,8 @@ Kết quả đo nhanh ở Tuần 1 nhằm kiểm tra khả năng của bản g�
 | Số khung hình | `978` | `3840 × 2160` (4K) |
 | GT / Dự đoán | `13,578` / `5,206` | TB `13.88` vật thể/ảnh; lệch đếm MAE `8.56`/ảnh |
 | TP | `3,560` | `conf ≥ 0.25`, `IoU ≥ 0.50` |
-| FP | `1,646` | Nền `286` · Lệch khung `690` · Nhầm lớp `670` · Trùng `0` |
-| FN | `10,018` | Nhỏ `<32²`: `1,845` · Vừa `32²–96²`: `7,922` · Lớn `≥96²`: `251` |
+| FP | `1,646` | Nền `286`, lệch khung `690`, nhầm lớp `670`, trùng `0` |
+| FN | `10,018` | Nhỏ `<32²`: `1,845`, vừa `32²–96²`: `7,922`, lớn `≥96²`: `251` |
 | Mean IoU (TP) | `0.8020` | Box nào bắt được thì độ khớp khá sát |
 | Precision / Recall / F1 | `0.6838` / `0.2622` / `0.3790` | Tại `conf ≥ 0.25` |
 | mAP@50 | `0.2524` | Tại `conf ≥ 0.001` (`0.1904` tại `conf ≥ 0.25`) |

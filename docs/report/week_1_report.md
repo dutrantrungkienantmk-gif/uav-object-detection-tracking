@@ -1,4 +1,4 @@
-# Báo cáo Tuần 1 — Khảo sát Lý thuyết, Bộ Chỉ số & Chạy Thử Baseline YOLO11m
+# Báo cáo Tuần 1 - Khảo sát Lý thuyết, Bộ Chỉ số & Chạy Thử Baseline YOLO11m
 
 > **Nhánh:** `feature/week_1` (đã hoàn thành và merge vào `main`).
 >
@@ -12,7 +12,7 @@
 2. **Tổng hợp tài liệu & chốt bộ chỉ số đánh giá:**
    - Đọc và tóm tắt **18 bài báo** về UAV Detection (`01`–`11`) và Kalman Filter / Tracking (`12`–`18`) tại [docs/papers/README.md](../papers/README.md), [references.md](../papers/references.md), [papers_summary.md](../papers/papers_summary.md).
    - Chốt quy ước chia tập và các chỉ số đo Detection (`mAP@50`, `P/R/F1`, `Small Recall < 32×32 px`, phân loại `FP`/`FN`) + Tracking (`HOTA`, `IDF1`, `IDSW`, `MOTA`, `FPS`) tại [experiment_protocol_and_metrics.md](experiment_protocol_and_metrics.md) và [kalman_filter_and_mot.md](Tracking/kalman_filter_and_mot.md).
-   - Ghi nhận mốc baseline tham chiếu trên chuỗi 4K `uav0000268_05773_v` ([baseline_yolo11m_4k.md](Detection/baseline_yolo11m_4k.md)): `mAP@50 = 0.2524`, `Small Recall = 2.43%` (`46 / 1,891`) — cho thấy vật thể nhỏ là điểm yếu lớn nhất khi đưa ảnh UAV vào mạng.
+   - Ghi nhận mốc baseline tham chiếu trên chuỗi 4K `uav0000268_05773_v` ([baseline_yolo11m_4k.md](Detection/baseline_yolo11m_4k.md)): `mAP@50 = 0.2524`, `Small Recall = 2.43%` (`46 / 1,891`) - cho thấy vật thể nhỏ là điểm yếu lớn nhất khi đưa ảnh UAV vào mạng.
 3. **Chạy thử mô hình gốc trên video thực tế (`visdrone_custom.mp4`):**
    - Viết script [tools/run_video_inference.py](../../tools/run_video_inference.py) để đo `FPS_det`/`FPS_e2e`, đếm box theo lớp/kích thước, lưu ảnh mẫu và xuất `demo.mp4`.
    - Chạy `yolo11m_visdrone.pt` (chưa fine-tune) trên toàn bộ `visdrone_custom.mp4` để xem thực tế mô hình yếu ở đâu trước khi thiết kế bộ nhãn Tuần 2.
@@ -72,7 +72,7 @@
 | `3` | `car` | `1,588` | `0.83%` | `0.28` | `0.5527` |
 | `4` | `van` | `1,221` | `0.64%` | `0.21` | `0.4325` |
 | `8` | `bus` | `19` | `0.01%` | `0.00` | `0.3348` |
-| — | **`boat` (có trong video)** | **`0`** | **`0.00%`** | **`0.00`** | **VisDrone không có lớp này** |
+| - | **`boat` (có trong video)** | **`0`** | **`0.00%`** | **`0.00`** | **VisDrone không có lớp này** |
 
 ### 3.4 Mật độ theo từng đoạn thời gian
 

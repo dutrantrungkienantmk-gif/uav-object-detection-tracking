@@ -19,7 +19,7 @@ Dự án phát hiện và bám vết đa đối tượng trên video quay từ U
 | `3` | `bicycle` | Xe đạp |
 | `4` | `truck` | Xe tải thùng kín, xe đông lạnh |
 | `5` | `car` | Ô tô con, bán tải |
-| — | `ignore` | Xe chuyên dụng hiếm (xe lu, xe đẩy tay) và đám đông quá nhỏ `< 12×12 px` (không tính điểm) |
+| - | `ignore` | Xe chuyên dụng hiếm (xe lu, xe đẩy tay) và đám đông quá nhỏ `< 12×12 px` (không tính điểm) |
 
 ---
 
@@ -73,12 +73,12 @@ object_dectection_tracking/
 
 ## Tài liệu chính
 
-- **Báo cáo theo tuần:** [Tuần 1](docs/report/week_1_report.md) · [Tuần 2](docs/report/week_2_report.md) · [Tuần 3](docs/report/week_3_report.md)
-- **Kết quả Detection & đối chiếu GT:** [Baseline & Fine-tune `v1 → v3`](docs/report/Detection/baseline_and_v1_custom.md) · [Tóm tắt `v3` trên 75 ảnh (`summary.md`)](outputs/eval/v3_gt_vs_pred_val75/summary.md) · [Baseline 4K tham chiếu](docs/report/Detection/baseline_yolo11m_4k.md)
+- **Báo cáo theo tuần:** [Tuần 1](docs/report/week_1_report.md) | [Tuần 2](docs/report/week_2_report.md) | [Tuần 3](docs/report/week_3_report.md)
+- **Kết quả Detection & đối chiếu GT:** [Baseline & Fine-tune `v1 → v3`](docs/report/Detection/baseline_and_v1_custom.md) | [Tóm tắt `v3` trên 75 ảnh (`summary.md`)](outputs/eval/v3_gt_vs_pred_val75/summary.md) | [Baseline 4K tham chiếu](docs/report/Detection/baseline_yolo11m_4k.md)
 - **Trọng số & thay đổi mô hình:** [weights/README.md](weights/README.md)
-- **Dữ liệu & quy ước gán nhãn:** [data/README.md](data/README.md) · [Video nguồn & Demo `>100 MB` (GitHub Releases `v0.3-videos`)](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/tag/v0.3-videos) · [labeling_guidelines_custom.md](docs/report/Detection/labeling_guidelines_custom.md) · [docs/cvat/README.md](docs/cvat/README.md)
-- **Lý thuyết Tracking & thước đo:** [kalman_filter_and_mot.md](docs/report/Tracking/kalman_filter_and_mot.md) · [experiment_protocol_and_metrics.md](docs/report/experiment_protocol_and_metrics.md)
-- **Tổng hợp 18 bài báo:** [docs/papers/README.md](docs/papers/README.md) · [references.md](docs/papers/references.md) · [papers_summary.md](docs/papers/papers_summary.md)
+- **Dữ liệu & quy ước gán nhãn:** [data/README.md](data/README.md) | [Video nguồn & Demo `>100 MB` (GitHub Releases `v0.3-videos`)](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/tag/v0.3-videos) | [labeling_guidelines_custom.md](docs/report/Detection/labeling_guidelines_custom.md) | [docs/cvat/README.md](docs/cvat/README.md)
+- **Lý thuyết Tracking & thước đo:** [kalman_filter_and_mot.md](docs/report/Tracking/kalman_filter_and_mot.md) | [experiment_protocol_and_metrics.md](docs/report/experiment_protocol_and_metrics.md)
+- **Tổng hợp 18 bài báo:** [docs/papers/README.md](docs/papers/README.md) | [references.md](docs/papers/references.md) | [papers_summary.md](docs/papers/papers_summary.md)
 
 ---
 
