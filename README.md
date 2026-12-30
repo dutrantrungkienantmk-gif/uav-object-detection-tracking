@@ -55,10 +55,10 @@ object_dectection_tracking/
 ├── outputs/
 │   ├── README.md                       # Danh mục các lượt chạy & lệnh test video
 │   ├── eval/                           # Kết quả định lượng (JSON, CSV, summary.md, ảnh GT vs Pred)
-│   ├── train/                          # Log, biểu đồ & trọng số best.pt (v1, v2_tuned, v3_al508)
-│   ├── test/                           # v1_demo/, v2_demo/, v3_demo/, 16_Video34s/ (summary.json + ảnh mẫu; video .zip trên Releases)
-│   ├── gt_preview/                     # Ảnh kiểm tra hộp bao GT mẫu (Tuần 2)
-│   └── yolo11m_visdrone_det_img1280_visdrone_custom/  # Baseline Tuần 1
+│   ├── train/                          # v1/, v2_tuned/, v3_al508/ (best.pt) + baseline_demo/, v1..v3_demo/ (từ train/visdrone_custom.mp4)
+│   ├── val/                            # Chờ kết quả chạy trên 4 video val/ độc lập
+│   ├── test/                           # 16_Video34s/ (từ test/16_Video34s.mp4; video .zip trên Releases)
+│   └── gt_preview/                     # Ảnh kiểm tra hộp bao GT mẫu (Tuần 2)
 ├── src/uav_vod/                        # Thư viện xử lý dữ liệu & tính chỉ số
 ├── tools/                              # Script CLI (train, eval, inference, trích khung, CVAT)
 ├── tests/                              # Unit tests (pytest)

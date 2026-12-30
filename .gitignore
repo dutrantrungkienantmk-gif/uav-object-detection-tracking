@@ -29,10 +29,10 @@ data/raw/custom_videos/train/12_Video25s.mp4
 data/raw/custom_videos/train/17_Video38s.mp4
 data/raw/custom_videos/train/visdrone_custom.mp4
 outputs/test/16_Video34s/16_Video34s_v3_demo.mp4
-outputs/test/v1_demo/train_v1_demo.mp4
-outputs/test/v2_demo/train_v2_demo.mp4
-outputs/test/v3_demo/train_v3_demo.mp4
-outputs/yolo11m_visdrone_det_img1280_visdrone_custom/demo.mp4
+outputs/train/baseline_demo/demo.mp4
+outputs/train/v1_demo/train_v1_demo.mp4
+outputs/train/v2_demo/train_v2_demo.mp4
+outputs/train/v3_demo/train_v3_demo.mp4
 
 *.onnx
 *.engine

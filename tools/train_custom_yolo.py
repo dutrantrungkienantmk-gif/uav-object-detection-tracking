@@ -318,7 +318,7 @@ def main() -> None:
         print(f"Best weights saved at: {best_pt}")
         if args.render_demo_video is not None:
             vid_name = args.demo_video_name or f"train_{save_dir.name}_demo.mp4"
-            demo_dir = Path("outputs") / "test" / f"{save_dir.name}_demo"
+            demo_dir = Path("outputs") / "train" / f"{save_dir.name}_demo"
             demo_cmd = [
                 sys.executable,
                 str(Path(__file__).resolve().parent / "run_video_inference.py"),

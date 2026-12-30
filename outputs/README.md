@@ -4,17 +4,15 @@ Chứa log huấn luyện, kết quả đánh giá định lượng (`summary.js
 
 ## Các thư mục hiện có
 
-- **`outputs/train/`** *(log, `results.csv`, ảnh batch và trọng số `best.pt` đã đẩy lên Git; bỏ qua `last.pt`)*:
-  - `train/v1/`: Vòng 1 (Epoch `7/22`, `292` ảnh).
-  - `train/v2_tuned/`: Vòng 2 chống overfit (Epoch `18/43`, `292` ảnh).
-  - `train/v3_al508/`: Vòng 3 Active Learning từ `508` ảnh (Epoch `7/32`, `418` ảnh train + `66` `ignore`).
-- **Video demo trên `visdrone_custom.mp4`** *(gói `.zip` lưu trên Release [`v0.3-videos`](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/tag/v0.3-videos) vì `> 100 MB`)*:
-  - `outputs/yolo11m_visdrone_det_img1280_visdrone_custom/`: Baseline Tuần 1 ([demo_baseline_week1.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_baseline_week1.zip), `191,818` box, `37.3 FPS_det`).
-  - `outputs/test/v1_demo/`: Vòng 1 ([demo_train_v1.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v1.zip), `364,558` box, `boat: 75,166`, `39.1 FPS_det`).
-  - `outputs/test/v2_demo/`: Vòng 2 ([demo_train_v2.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v2.zip), `330,624` box, `boat: 75,618`, `35.1 FPS_det`).
-  - `outputs/test/v3_demo/`: Vòng 3 ([demo_train_v3.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v3.zip), `412,250` box, `boat: 81,916`, `41.8 FPS_det`).
-- **`outputs/test/16_Video34s/`** *(chạy thử trên video độc lập `data/raw/custom_videos/test/16_Video34s.mp4`, không train trên video này)*:
-  - `16_Video34s_v3_demo.mp4` ([demo_test_16_Video34s_v3.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_test_16_Video34s_v3.zip), `v3_al508`, `conf=0.35`, `1,020` frame = `34s`, `9,201` box: `boat 8,146`, `car 679`, `0` báo giả mái nhà, `17.4 FPS_det`).
+- **`outputs/train/`** *(huấn luyện & video demo trên `data/raw/custom_videos/train/visdrone_custom.mp4`; file `.mp4` `> 100 MB` lưu `.zip` trên Release [`v0.3-videos`](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/tag/v0.3-videos))*:
+  - `train/v1/`, `train/v2_tuned/`, `train/v3_al508/`: log, `results.csv`, ảnh batch và trọng số `best.pt` (`last.pt` bỏ qua).
+  - `train/baseline_demo/`: Baseline Tuần 1 ([demo_baseline_week1.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_baseline_week1.zip), `191,818` box, `37.3 FPS_det`).
+  - `train/v1_demo/`: Vòng 1 ([demo_train_v1.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v1.zip), `364,558` box, `boat: 75,166`, `39.1 FPS_det`).
+  - `train/v2_demo/`: Vòng 2 ([demo_train_v2.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v2.zip), `330,624` box, `boat: 75,618`, `35.1 FPS_det`).
+  - `train/v3_demo/`: Vòng 3 ([demo_train_v3.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v3.zip), `412,250` box, `boat: 81,916`, `41.8 FPS_det`).
+- **`outputs/val/`** *(dành cho video/kết quả chạy trên 4 video độc lập trong `data/raw/custom_videos/val/`)*: hiện chờ chạy sau khi chốt nhãn `val/`.
+- **`outputs/test/`** *(kết quả chạy trên các video độc lập trong `data/raw/custom_videos/test/`)*:
+  - `test/16_Video34s/`: `16_Video34s_v3_demo.mp4` ([demo_test_16_Video34s_v3.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_test_16_Video34s_v3.zip), `v3_al508`, `conf=0.35`, `1,020` frame = `34s`, `9,201` box: `boat 8,146`, `car 679`, `0` báo giả mái nhà, `17.4 FPS_det`).
 - **`outputs/eval/`** *(chấm điểm định lượng 6 lớp)*:
   - `eval/baseline_visdrone/summary.json` (`mAP@50 = 0.3922`, `F1 = 0.4130`, `boat = 0.0000`).
   - `eval/baseline_coco/summary.json` (`mAP@50 = 0.2659`, `F1 = 0.2801`, `boat = 0.4030`, `SmallRec = 6.38%`).

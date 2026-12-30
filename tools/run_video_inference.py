@@ -140,7 +140,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dataset-trained", type=str, default="visdrone_custom", help="Dataset label for summary.json when using --weights")
     parser.add_argument("--model-config", type=Path, default=Path("configs/models.yaml"))
     parser.add_argument("--output-root", type=Path, default=Path("outputs"))
-    parser.add_argument("--output-dir", type=Path, default=None, help="Optional exact output folder (e.g. outputs/test/v1_demo)")
+    parser.add_argument("--output-dir", type=Path, default=None, help="Optional exact output folder (e.g. outputs/train/v1_demo)")
     parser.add_argument("--imgsz", type=int, default=None, help="Override inference imgsz from models.yaml")
     parser.add_argument("--conf", type=float, default=None, help="Override conf threshold")
     parser.add_argument("--nms-iou", type=float, default=None, help="Override NMS IoU threshold")
