@@ -55,7 +55,8 @@ object_dectection_tracking/
 ├── outputs/
 │   ├── README.md                       # Danh mục các lượt chạy & lệnh test video
 │   ├── eval/                           # Kết quả định lượng (JSON, CSV, summary.md, ảnh GT vs Pred)
-│   ├── train/                          # v1/, v2_tuned/, v3_al508/ (best.pt) + baseline_demo/, v1..v3_demo/ (từ train/visdrone_custom.mp4)
+│   ├── demo/                           # baseline_demo/ (mô hình gốc Tuần 1, chưa fine-tune)
+│   ├── train/                          # v1/, v2_tuned/, v3_al508/ (best.pt) + v1_demo/, v2_demo/, v3_demo/
 │   ├── val/                            # Chờ kết quả chạy trên 4 video val/ độc lập
 │   ├── test/                           # 16_Video34s/ (từ test/16_Video34s.mp4; video .zip trên Releases)
 │   └── gt_preview/                     # Ảnh kiểm tra hộp bao GT mẫu (Tuần 2)
