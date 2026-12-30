@@ -53,9 +53,9 @@ Cả 3 vòng đều fine-tune toàn mạng (`536/537` tensor cùng kích thướ
 
 ---
 
-## 4. Các tệp trọng số sau Fine-tune (lưu cục bộ trong `outputs/train/`)
+## 4. Các tệp trọng số sau Fine-tune (`outputs/train/`)
 
-*(Không đẩy file `*.pt` lên Git do dung lượng ~40 MB/file.)*
+*(Đã đẩy đầy đủ 3 tệp `best.pt` lên nhánh `feature/week_3`; chỉ bỏ qua `last.pt` trong `.gitignore`.)*
 
 | Vòng | Trọng số tốt nhất | Dữ liệu train | Epoch tốt nhất | Cấu hình |
 | :--- | :--- | :--- | :---: | :--- |

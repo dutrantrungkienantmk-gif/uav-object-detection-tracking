@@ -4,7 +4,7 @@ Dữ liệu được chia theo **mức video / địa điểm** để tránh rò
 
 ## 1. Phân bổ 19 video nguồn (`593.8s` — tỷ lệ `69.9% / 10.0% / 20.1%`)
 
-*(Video `.mp4` và thư mục `processed/` lưu cục bộ, không đẩy lên Git theo `.gitignore`.)*
+*(Ảnh/nhãn `processed/` và `14/19` video `< 100 MB` nằm trực tiếp trên nhánh `feature/week_3`; `5` video `train/` vượt giới hạn `100 MB` của GitHub được đóng gói `.zip` tại Release [`v0.3-videos`](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/tag/v0.3-videos): [train_visdrone_custom.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/train_visdrone_custom.zip) (`1.39 GB`) và [train_videos_08_09_12_17.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/train_videos_08_09_12_17.zip) (`571 MB`) — giải nén tại thư mục gốc dự án là khớp đường dẫn.)*
 
 | Tập | Video trong `data/raw/custom_videos/<split>/` | Số video | Thời lượng | Tỷ trọng | Trạng thái khung hình trong `processed/` |
 | :--- | :--- | :---: | :---: | :---: | :--- |
@@ -21,7 +21,7 @@ data/
 │   ├── train/                     # 11 video train (415.4s)
 │   ├── val/                       # 4 video validation độc lập (59.2s)
 │   └── test/                      # 4 video test độc lập (119.2s)
-└── processed/visdrone_custom/     # Lưu cục bộ (bỏ qua trên Git)
+└── processed/visdrone_custom/     # Đã đẩy lên Git (trừ thư mục cvat_backups/)
     ├── train/                     # 508 ảnh + 508 nhãn YOLO (.txt) + 66 ignore + MOT gt.txt
     ├── val/                       # 81 ảnh độc lập (images/, labels/, gt/)
     ├── test/                      # 151 ảnh độc lập (images/, labels/, gt/)

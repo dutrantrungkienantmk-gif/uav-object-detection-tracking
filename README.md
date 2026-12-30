@@ -55,9 +55,9 @@ object_dectection_tracking/
 ├── outputs/
 │   ├── README.md                       # Danh mục các lượt chạy & lệnh test video
 │   ├── eval/                           # Kết quả định lượng (JSON, CSV, summary.md, ảnh GT vs Pred)
-│   ├── train/                          # Log & biểu đồ train (v1, v2_tuned, v3_al508; không đẩy *.pt)
-│   ├── v1_demo/, v2_demo/, v3_demo/    # Demo video cục bộ + summary.json + ảnh mẫu từng vòng
-│   ├── test_Video1/                    # Kết quả chạy thử trên video độc lập Video1.mp4
+│   ├── train/                          # Log, biểu đồ & trọng số best.pt (v1, v2_tuned, v3_al508)
+│   ├── v1_demo/, v2_demo/, v3_demo/    # summary.json + ảnh mẫu (video demo .zip trên Releases v0.3-videos)
+│   ├── test_Video1/                    # Kết quả chạy thử Video1.mp4 (video demo .zip trên Releases v0.3-videos)
 │   ├── gt_preview/                     # Ảnh kiểm tra hộp bao GT mẫu (Tuần 2)
 │   └── yolo11m_visdrone_det_img1280_visdrone_custom/  # Baseline Tuần 1
 ├── src/uav_vod/                        # Thư viện xử lý dữ liệu & tính chỉ số
@@ -75,7 +75,7 @@ object_dectection_tracking/
 - **Báo cáo theo tuần:** [Tuần 1](docs/report/week_1_report.md) · [Tuần 2](docs/report/week_2_report.md) · [Tuần 3](docs/report/week_3_report.md)
 - **Kết quả Detection & đối chiếu GT:** [Baseline & Fine-tune `v1 → v3`](docs/report/Detection/baseline_and_v1_custom.md) · [Tóm tắt `v3` trên 75 ảnh (`summary.md`)](outputs/eval/v3_gt_vs_pred_val75/summary.md) · [Baseline 4K tham chiếu](docs/report/Detection/baseline_yolo11m_4k.md)
 - **Trọng số & thay đổi mô hình:** [weights/README.md](weights/README.md)
-- **Dữ liệu & quy ước gán nhãn:** [data/README.md](data/README.md) · [labeling_guidelines_custom.md](docs/report/Detection/labeling_guidelines_custom.md) · [docs/cvat/README.md](docs/cvat/README.md)
+- **Dữ liệu & quy ước gán nhãn:** [data/README.md](data/README.md) · [Video nguồn & Demo `>100 MB` (GitHub Releases `v0.3-videos`)](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/tag/v0.3-videos) · [labeling_guidelines_custom.md](docs/report/Detection/labeling_guidelines_custom.md) · [docs/cvat/README.md](docs/cvat/README.md)
 - **Lý thuyết Tracking & thước đo:** [kalman_filter_and_mot.md](docs/report/Tracking/kalman_filter_and_mot.md) · [experiment_protocol_and_metrics.md](docs/report/experiment_protocol_and_metrics.md)
 - **Tổng hợp 18 bài báo:** [docs/papers/README.md](docs/papers/README.md) · [references.md](docs/papers/references.md) · [papers_summary.md](docs/papers/papers_summary.md)
 

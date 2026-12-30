@@ -21,7 +21,7 @@
 
 ## 2. Cấu hình chạy thử Video Demo
 
-- **Thư mục kết quả:** `outputs/yolo11m_visdrone_det_img1280_visdrone_custom/` ([summary.json](../../outputs/yolo11m_visdrone_det_img1280_visdrone_custom/summary.json), [per_frame.csv](../../outputs/yolo11m_visdrone_det_img1280_visdrone_custom/per_frame.csv), `samples/` và `demo.mp4` lưu cục bộ).
+- **Thư mục kết quả:** `outputs/yolo11m_visdrone_det_img1280_visdrone_custom/` ([summary.json](../../outputs/yolo11m_visdrone_det_img1280_visdrone_custom/summary.json), [per_frame.csv](../../outputs/yolo11m_visdrone_det_img1280_visdrone_custom/per_frame.csv), `samples/` và [demo_baseline_week1.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_baseline_week1.zip)).
 - **Lệnh chạy lại** *(từ Tuần 3, `visdrone_custom.mp4` được đưa vào thư mục `train/`)*:
   ```powershell
   python tools/run_video_inference.py --video data/raw/custom_videos/train/visdrone_custom.mp4 --model-key yolo11m_visdrone --imgsz 1280 --conf 0.25 --nms-iou 0.45 --max-det 500 --half --save-video --sample-interval-sec 25
@@ -88,7 +88,7 @@
 
 ## 4. Ảnh mẫu đầu ra
 
-Thư mục `outputs/yolo11m_visdrone_det_img1280_visdrone_custom/` lưu `summary.json`, `per_frame.csv` (`5,746` dòng), `17` ảnh mẫu trong `samples/` và `demo.mp4` (`~1.44 GB`, lưu cục bộ).
+Thư mục `outputs/yolo11m_visdrone_det_img1280_visdrone_custom/` lưu `summary.json`, `per_frame.csv` (`5,746` dòng), `17` ảnh mẫu trong `samples/` và `demo.mp4` (`~1.41 GB`, tải bản `.zip` tại [demo_baseline_week1.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_baseline_week1.zip)).
 
 | Đoạn bến cảng đầu video (`f=901, t=30s, 9 box`) | Khung hình đông nhất (`f=5042, t=168s, 110 box`) |
 | :---: | :---: |

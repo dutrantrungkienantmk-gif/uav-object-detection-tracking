@@ -4,17 +4,17 @@ Chứa log huấn luyện, kết quả đánh giá định lượng (`summary.js
 
 ## Các thư mục hiện có
 
-- **`outputs/train/`** *(log, `results.csv`, biểu đồ train và trọng số `best.pt` lưu cục bộ)*:
+- **`outputs/train/`** *(log, `results.csv`, ảnh batch và trọng số `best.pt` đã đẩy lên Git; bỏ qua `last.pt`)*:
   - `train/v1/`: Vòng 1 (Epoch `7/22`, `292` ảnh).
   - `train/v2_tuned/`: Vòng 2 chống overfit (Epoch `18/43`, `292` ảnh).
   - `train/v3_al508/`: Vòng 3 Active Learning từ `508` ảnh (Epoch `7/32`, `418` ảnh train + `66` `ignore`).
-- **Video demo trên `visdrone_custom.mp4`** *(file `.mp4` lưu cục bộ, không đẩy Git)*:
-  - `outputs/yolo11m_visdrone_det_img1280_visdrone_custom/`: Baseline Tuần 1 (`191,818` box, `37.3 FPS_det`).
-  - `outputs/v1_demo/` → `train_v1_demo.mp4` (`364,558` box, `boat: 75,166`, `39.1 FPS_det`).
-  - `outputs/v2_demo/` → `train_v2_demo.mp4` (`330,624` box, `boat: 75,618`, `35.1 FPS_det`).
-  - `outputs/v3_demo/` → `train_v3_demo.mp4` (`412,250` box, `boat: 81,916`, `41.8 FPS_det`).
+- **Video demo trên `visdrone_custom.mp4`** *(gói `.zip` lưu trên Release [`v0.3-videos`](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/tag/v0.3-videos) vì `> 100 MB`)*:
+  - `outputs/yolo11m_visdrone_det_img1280_visdrone_custom/`: Baseline Tuần 1 ([demo_baseline_week1.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_baseline_week1.zip), `191,818` box, `37.3 FPS_det`).
+  - `outputs/v1_demo/`: Vòng 1 ([demo_train_v1.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v1.zip), `364,558` box, `boat: 75,166`, `39.1 FPS_det`).
+  - `outputs/v2_demo/`: Vòng 2 ([demo_train_v2.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v2.zip), `330,624` box, `boat: 75,618`, `35.1 FPS_det`).
+  - `outputs/v3_demo/`: Vòng 3 ([demo_train_v3.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v3.zip), `412,250` box, `boat: 81,916`, `41.8 FPS_det`).
 - **`outputs/test_Video1/`** *(chạy thử trên video độc lập `Video1.mp4`, không train trên video này)*:
-  - `Video1_v3_demo.mp4` (`v3_al508`, `conf=0.35`, `1,020` frame = `34s`, `9,201` box: `boat 8,146`, `car 679`, `0` báo giả mái nhà, `17.4 FPS_det`).
+  - `Video1_v3_demo.mp4` ([demo_test_Video1_v3.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_test_Video1_v3.zip), `v3_al508`, `conf=0.35`, `1,020` frame = `34s`, `9,201` box: `boat 8,146`, `car 679`, `0` báo giả mái nhà, `17.4 FPS_det`).
 - **`outputs/eval/`** *(chấm điểm định lượng 6 lớp)*:
   - `eval/baseline_visdrone/summary.json` (`mAP@50 = 0.3922`, `F1 = 0.4130`, `boat = 0.0000`).
   - `eval/baseline_coco/summary.json` (`mAP@50 = 0.2659`, `F1 = 0.2801`, `boat = 0.4030`, `SmallRec = 6.38%`).
@@ -41,4 +41,4 @@ Mỗi thư mục trong `outputs/eval/<ten_luot_chay>/` gồm:
 - `summary.json` (và `summary.md` nếu xuất bản đọc nhanh): tổng hợp `mAP@50`, `P/R/F1`, `TP/FP/FN`, `SmallRec`, `FPS`.
 - `per_frame.csv`: số liệu từng khung hình.
 - `gt_vs_pred/` hoặc `error_cases/`: ảnh đối chiếu lỗi trực quan.
-- Video `.mp4` và trọng số `.pt` chỉ lưu cục bộ, không đẩy lên GitHub.
+- Các trọng số `best.pt` đẩy trực tiếp trên Git (`last.pt` bỏ qua); video demo `> 100 MB` đóng gói `.zip` tại Release [`v0.3-videos`](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/tag/v0.3-videos).

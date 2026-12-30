@@ -125,4 +125,4 @@ Ngoài ra có thể sao lưu từng Task ngay trên web CVAT: **Tasks → dấu 
 
 ## 8. Quy ước Git
 
-Thư mục `.cvat/`, dữ liệu ảnh và các bản sao lưu (`data/processed/`, `data/annotations/cvat_backups/`) đều bỏ qua trong [`.gitignore`](../../.gitignore). Chỉ giữ file hướng dẫn này và các script trong `tools/` trên Git.
+Thư mục `.cvat/` và các bản sao lưu CVAT (`data/annotations/cvat_backups/`, `data/processed/visdrone_custom/cvat_backups/`) được bỏ qua trong [`.gitignore`](../../.gitignore). Chỉ giữ file hướng dẫn này, ảnh/nhãn đã xuất và các script trong `tools/` trên Git.
