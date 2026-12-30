@@ -1,164 +1,128 @@
-# Hướng dẫn Tắt / Bật CVAT Docker Không Mất Dữ Liệu
+# Hướng dẫn Tắt / Bật & Sao lưu CVAT Docker (Windows)
 
-Tài liệu này hướng dẫn quy trình **tắt, bật và sao lưu an toàn** hạ tầng **CVAT Local Docker** trên Windows (PowerShell 5.1) nhằm đảm bảo toàn bộ nhãn Ground Truth (`tracks`, `shapes`, `keyframes`, `tasks`, `jobs`) không bị mất khi đóng Docker hoặc tắt máy tính.
+Ghi chú ngắn gọn các lệnh tắt, bật và sao lưu **CVAT Local Docker** trên Windows để không mất nhãn đã gán khi tắt máy.
 
 ---
 
-## 1. Vì sao tắt Docker đúng cách không bị mất dữ liệu?
+## 1. Dữ liệu CVAT lưu ở đâu?
 
-Toàn bộ dữ liệu gán nhãn của CVAT **không nằm bên trong container** mà được lưu cố định trên các **Docker Named Volumes** thuộc project Compose tên **`cvat`**:
+Nhãn (`tasks`, `jobs`, `tracks`, `shapes`) không nằm trong container mà nằm cố định trong các **Docker Volumes** thuộc project `-p cvat`:
 
-| Docker Volume | Dữ liệu lưu trữ |
+| Volume | Nội dung |
 | :--- | :--- |
-| **`cvat_cvat_db`** | Cơ sở dữ liệu PostgreSQL chứa toàn bộ Task, Job, tài khoản và nhãn (bounding box, track, keyframe) |
-| **`cvat_cvat_data`** | Dữ liệu khung hình, ảnh chunk đã nén và tệp import/export |
-| `cvat_cvat_keys` | Khóa bảo mật & phiên đăng nhập |
-| `cvat_cvat_cache_db`, `cvat_cvat_inmem_db`, `cvat_cvat_events_db`, `cvat_cvat_logs` | Bộ nhớ đệm Redis, sự kiện và nhật ký hệ thống |
+| **`cvat_cvat_db`** | Database PostgreSQL chứa toàn bộ Task, Job, tài khoản và nhãn |
+| **`cvat_cvat_data`** | Ảnh chunk và file import/export |
+| `cvat_cvat_keys`, `cvat_cvat_cache_db`, `cvat_cvat_inmem_db`, `cvat_cvat_events_db`, `cvat_cvat_logs` | Khóa phiên đăng nhập, Redis và log |
 
-Ngoài ra, tệp `.cvat/docker-compose.override.yml` ánh xạ thư mục ảnh nguồn cục bộ (`../data/processed/visdrone_custom`) vào đường dẫn `/home/django/share` (chỉ đọc `:ro`) trong các container CVAT.
-
-> **Quy tắc vàng:** Miễn là bạn **không xóa các Docker Volume** ở bảng trên và luôn khởi chạy đúng project `-p cvat` trong thư mục `.cvat`, dữ liệu gán nhãn sẽ còn nguyên vẹn 100% sau khi tắt Docker hoặc khởi động lại máy.
+File `.cvat/docker-compose.override.yml` mount sẵn thư mục `data/processed/visdrone_custom` vào `/home/django/share` (chỉ đọc) bên trong container. Miễn không xóa các Volume trên và luôn chạy đúng `-p cvat` trong thư mục `.cvat`, dữ liệu không bị mất khi tắt máy.
 
 ---
 
-## 2. Bước bắt buộc trước khi tắt CVAT (10 giây)
+## 2. Trước khi tắt (nhớ bấm Save)
 
-1. Trên giao diện web CVAT (`http://localhost:8080`), nhấn nút **Save** (hoặc tổ hợp phím **`Ctrl + S`**).
-2. Chờ đến khi nút **Save** hết trạng thái thay đổi chưa lưu (không còn dấu hiệu đang đồng bộ).
-3. *(Khuyến nghị sau mỗi buổi gán nhãn dài)*: xuất thêm bản dự phòng ra ổ cứng cục bộ (xem Mục 6) để luôn có 2 lớp bảo vệ.
+1. Trên web CVAT (`http://localhost:8080`), bấm **Save** (hoặc `Ctrl + S`) và chờ lưu xong.
+2. Sau các buổi gán nhãn dài, chạy thêm bước sao lưu PostgreSQL ở Mục 6.
 
 ---
 
-## 3. Cách TẮT CVAT Docker an toàn (Không mất dữ liệu)
+## 3. Tắt CVAT an toàn
 
-### Cách 1 — Tạm dừng nhanh *(Khuyên dùng hàng ngày)*
-
-Giữ nguyên cả container lẫn volume, giải phóng toàn bộ RAM/CPU, sáng hôm sau mở lại chỉ mất ~5–10 giây:
-
-- **Trong Command Prompt (CMD — dấu nhắc `C:\Users\...>`):** *(phải có `/d` để chuyển sang ổ `D:`)*
+### Cách 1 — Tạm dừng nhanh (dùng hàng ngày)
+Giải phóng RAM/CPU, hôm sau bật lại mất ~5–10 giây:
+- **CMD** *(cần `/d` để đổi ổ đĩa sang `D:`)*:
   ```cmd
   cd /d d:\object_dectection_tracking\.cvat
   docker compose -p cvat stop
   ```
-- **Trong PowerShell:**
+- **PowerShell:**
   ```powershell
   cd d:\object_dectection_tracking\.cvat
   docker compose -p cvat stop
   ```
 
-### Cách 2 — Tắt và gỡ container, vẫn giữ 100% dữ liệu Volume
+### Cách 2 — Dừng và gỡ container (vẫn giữ nguyên Volume)
+Dùng khi sửa `docker-compose.override.yml`:
+```powershell
+cd d:\object_dectection_tracking\.cvat
+docker compose -p cvat down
+```
+*(Không thêm cờ `-v`, các Volume vẫn còn nguyên.)*
 
-Dùng khi cần làm mới container hoặc áp dụng thay đổi trong `docker-compose.override.yml`:
-
-- **CMD:** `cd /d d:\object_dectection_tracking\.cvat` rồi chạy `docker compose -p cvat down`
-- **PowerShell:**
-  ```powershell
-  cd d:\object_dectection_tracking\.cvat
-  docker compose -p cvat down
-  ```
-
-> **Lưu ý:** Lệnh `docker compose -p cvat down` **KHÔNG có cờ `-v`** chỉ gỡ container và mạng ảo, **giữ nguyên toàn bộ Docker Volumes**.
-
-### Đóng Docker Desktop & Tắt máy tính
-
-Sau khi chạy xong Cách 1 hoặc Cách 2:
-- Chuột phải vào biểu tượng **Docker Desktop** dưới góc phải thanh Taskbar → chọn **Quit Docker Desktop**.
-- Tắt máy tính bình thường.
+Sau đó chuột phải biểu tượng **Docker Desktop** ở góc khay hệ thống → **Quit Docker Desktop** rồi tắt máy.
 
 ---
 
-## 4. Cách BẬT LẠI CVAT Docker
+## 4. Bật lại CVAT
 
-1. **Mở Docker Desktop** và chờ góc dưới bên trái hiện **`Engine running`** (màu xanh).
-2. **Khởi động lại các container CVAT:**
-
-   - **Trong Command Prompt (CMD — dấu nhắc `C:\Users\...>`):** *(bắt buộc có `/d` để đổi từ ổ `C:` sang ổ `D:`)*
+1. Mở **Docker Desktop**, chờ góc trái dưới hiện **`Engine running`** (màu xanh).
+2. Khởi động container:
+   - **CMD:**
      ```cmd
      cd /d d:\object_dectection_tracking\.cvat
      docker compose -p cvat up -d
      ```
-   - **Trong PowerShell:**
+   - **PowerShell:**
      ```powershell
      cd d:\object_dectection_tracking\.cvat
      docker compose -p cvat up -d
      ```
-   - **Hoặc lệnh 1 dòng chạy từ bất kỳ thư mục nào (dùng chung cho cả CMD & PowerShell):**
+   - **Hoặc chạy 1 dòng từ bất kỳ thư mục nào:**
      ```cmd
      docker compose -p cvat -f d:\object_dectection_tracking\.cvat\docker-compose.yml -f d:\object_dectection_tracking\.cvat\docker-compose.override.yml up -d
      ```
-
-   *(Nếu trước đó tắt bằng `docker compose -p cvat stop`, bạn dùng `docker compose -p cvat start` hoặc `docker compose -p cvat up -d` đều an toàn — `up -d` luôn tự nạp đúng cả `docker-compose.yml` lẫn `docker-compose.override.yml` với cùng project `cvat`.)*
-
-3. **Kiểm tra trạng thái dịch vụ:**
-
+   *(Nếu hôm trước tắt bằng `stop`, chạy `docker compose -p cvat start` hoặc `up -d` đều được.)*
+3. Kiểm tra trạng thái:
    ```powershell
    docker compose -p cvat ps
    ```
-
-   *(Thêm `-a` nếu muốn xem cả container đang ở trạng thái tắt `Exited`.)* Chờ đến khi `cvat_db`, `cvat_server`, `cvat_ui`, `traefik` đều ở trạng thái **`Up`** (`cvat_redis_ondisk` là `healthy`).
-
-4. **Mở trình duyệt truy cập** `http://localhost:8080`, đăng nhập bằng tài khoản cục bộ đã tạo và tiếp tục công việc gán nhãn.
+   Chờ `cvat_db`, `cvat_server`, `cvat_ui`, `traefik` báo **`Up`**.
+4. Mở `http://localhost:8080` và đăng nhập lại.
 
 ---
 
-## 5. CẢNH BÁO — Các thao tác TUYỆT ĐỐI TRÁNH (Gây mất dữ liệu!)
+## 5. Các lệnh KHÔNG ĐƯỢC CHẠY (sẽ mất dữ liệu)
 
-| Thao tác / Lệnh nguy hiểm | Hậu quả |
+| Lệnh / Thao tác | Hậu quả |
 | :--- | :--- |
-| `docker compose down -v` hoặc `docker compose down --volumes` | **Xóa sạch** `cvat_cvat_db` và `cvat_cvat_data` — mất toàn bộ nhãn chưa export! |
-| `docker volume rm ...` / `docker volume prune --all` / `docker system prune --volumes` | **Xóa mất** volume chứa cơ sở dữ liệu CVAT. |
-| Chọn **Clean / Purge data** hoặc **Factory Reset** trong Docker Desktop | **Xóa trắng** toàn bộ phân vùng dữ liệu WSL2 chứa mọi volume Docker. |
-| Chạy `docker compose up -d` với tên project khác (`-p <tên_khác>`) hoặc sai thư mục | Docker tạo bộ volume mới rỗng khiến CVAT trông như bị mất hết Task *(dữ liệu cũ vẫn còn trong `cvat_cvat_db` — chỉ cần `down` project mới rồi chạy lại đúng `-p cvat` tại `.cvat`)*. |
+| `docker compose down -v` hoặc `--volumes` | Xóa sạch `cvat_cvat_db` và `cvat_cvat_data` |
+| `docker volume rm` / `docker volume prune --all` / `docker system prune --volumes` | Xóa mất Volume chứa database CVAT |
+| **Clean / Purge data** hoặc **Factory Reset** trong Docker Desktop | Xóa toàn bộ dữ liệu WSL2 chứa mọi Volume |
+| Chạy `up -d` sai tên project (`-p <tên_khác>`) | Tạo bộ Volume mới rỗng khiến CVAT trông như mất hết Task *(dữ liệu cũ vẫn còn trong `cvat_cvat_db`, chỉ cần `down` project mới rồi chạy lại đúng `-p cvat`)* |
 
 ---
 
-## 6. Sao lưu dự phòng & Kiểm tra nhanh
+## 6. Kiểm tra nhanh & sao lưu dự phòng
 
-### 6.1 Kiểm tra các Volume dữ liệu còn nguyên vẹn
-
+### Kiểm tra Volume và thư mục mount
 ```powershell
 docker volume ls --filter "name=cvat"
-```
-
-Kết quả bắt buộc phải có đủ `cvat_cvat_db` và `cvat_cvat_data`.
-
-### 6.2 Kiểm tra thư mục ảnh mount vào container
-
-```powershell
 docker exec cvat_server ls /home/django/share
 ```
 
-### 6.3 Sao lưu nóng cơ sở dữ liệu PostgreSQL ra ổ đĩa cục bộ (PowerShell 5.1)
-
-Sử dụng `pg_dump` bên trong container rồi `docker cp` ra máy (tránh dùng dấu `>` trực tiếp trong PowerShell 5.1 vì có thể ghi sai mã hóa UTF-16):
+### Sao lưu database PostgreSQL ra ổ cứng (PowerShell 5.1)
+Dump ngay trong container rồi `docker cp` ra máy (không dùng `>` trực tiếp trong PowerShell 5.1 để tránh lỗi mã hóa UTF-16):
 
 ```powershell
 $ts = Get-Date -Format "yyyyMMdd_HHmmss"
-$outDir = "d:\object_dectection_tracking\data\processed\visdrone_custom\cvat_backups"
+$outDir = "d:\object_dectection_tracking\data\annotations\cvat_backups"
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 docker exec cvat_db pg_dump -U root -d cvat -F c -f /tmp/cvat_db_backup.dump
 docker cp cvat_db:/tmp/cvat_db_backup.dump "$outDir\cvat_db_$ts.dump"
 docker exec cvat_db rm -f /tmp/cvat_db_backup.dump
 ```
 
-Ngoài ra, có thể sao lưu trực tiếp từng Task ngay trên web CVAT: vào **Tasks → chọn dấu 3 chấm (`Actions`) → Backup Task** (tải file `.zip` chứa đủ cấu hình và nhãn).
+Ngoài ra có thể sao lưu từng Task ngay trên web CVAT: **Tasks → dấu 3 chấm (`Actions`) → Backup Task** (tải file `.zip`).
 
 ---
 
-## 7. Xử lý sự cố thường gặp
+## 7. Lỗi hay gặp
 
-- **Gặp lỗi `no configuration file provided: not found` khi chạy trong CMD (`C:\Users\...>`):**
-  Trong Command Prompt (CMD), lệnh `cd d:\...` thiếu cờ `/d` sẽ không đổi ổ đĩa. Hãy chạy `cd /d d:\object_dectection_tracking\.cvat` trước, rồi mới chạy `docker compose -p cvat up -d`.
-- **Vào `http://localhost:8080` báo `502 Bad Gateway` hoặc `404` ngay sau khi bật:**
-  `cvat_server` thường cần 20–40 giây để khởi động Django & kết nối PostgreSQL sau khi container báo `Up`. Chờ thêm vài chục giây rồi nhấn `F5`, hoặc kiểm tra nhật ký khởi động:
-  ```powershell
-  docker logs --tail 50 cvat_server
-  ```
-- **Chưa khởi động được Docker Engine:** Mở ứng dụng **Docker Desktop**, chờ trạng thái chuyển sang `Engine running` rồi chạy lại `docker compose -p cvat up -d`.
+- **CMD báo `no configuration file provided: not found`:** thiếu `/d` khi chuyển sang ổ `D:`. Chạy `cd /d d:\object_dectection_tracking\.cvat` trước.
+- **Vào `http://localhost:8080` báo `502 Bad Gateway` hoặc `404`:** `cvat_server` cần khoảng 20–40 giây sau khi `Up` để khởi động Django; chờ một chút rồi `F5`, hoặc xem log bằng `docker logs --tail 50 cvat_server`.
+- **Docker Engine chưa chạy:** mở Docker Desktop và chờ `Engine running`.
 
 ---
 
 ## 8. Quy ước Git
 
-- Thư mục `.cvat/` và toàn bộ ảnh/bản sao lưu trong `data/processed/` đã được cấu hình bỏ qua trong [`.gitignore`](../../.gitignore) để không đẩy mã nguồn ngoài, dữ liệu nặng hoặc thông tin đăng nhập cục bộ lên GitHub.
-- Chỉ tài liệu hướng dẫn này (`docs/cvat/README.md`) và các script công cụ trong `tools/` được theo dõi trên Git.
+Thư mục `.cvat/`, dữ liệu ảnh và các bản sao lưu (`data/processed/`, `data/annotations/cvat_backups/`) đều bỏ qua trong [`.gitignore`](../../.gitignore). Chỉ giữ file hướng dẫn này và các script trong `tools/` trên Git.

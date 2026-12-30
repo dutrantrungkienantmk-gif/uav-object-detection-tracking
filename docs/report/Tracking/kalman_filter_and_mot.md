@@ -1,144 +1,108 @@
-# Báo cáo Chuyên đề: Bộ lọc Kalman (Kalman Filter) và Các Giải pháp Truy vết Giữ Nhất quán ID trên Video UAV/Camera
+# Chuyên đề: Bộ lọc Kalman & Bám vết Giữ ID (`#1 → #1`) trên Video UAV
 
-Tài liệu hệ thống hóa cơ sở toán học của **Kalman Filter** và các thuật toán **Truy vết đa đối tượng (Multi-Object Tracking — MOT)** theo trường phái *Tracking-by-Detection*, dựa trên 7 bài báo gốc trong `docs/papers/Tracking/` (`12`–`18`).
-
----
-
-## 1. Đặt vấn đề: Tại sao chạy Detector đơn lẻ trên video lại bị nhảy ID?
-
-Một bộ phát hiện đối tượng đơn khung hình (như YOLO11, YOLOX hay UAV-DETR) xử lý từng khung hình $I_1, I_2, \dots, I_T$ hoàn toàn **độc lập nhau**:
-- Ở khung hình $t = 1$, detector chỉ xuất ra một danh sách không có trí nhớ về quá khứ, ví dụ `[box_A, box_B, box_C]`. Nếu đánh số theo thứ tự danh sách, chiếc xe A tạm gọi là `#1`.
-- Sang khung hình $t = 2$, chỉ cần một chiếc xe mới xuất hiện ở góc ảnh, hoặc điểm tin cậy (`conf`) của xe A tụt nhẹ làm thay đổi thứ tự sắp xếp sau NMS, xe A sẽ lập tức bị đánh số thành `#3`, `#4` hoặc `#N`.
-- Trong các bài toán thực tế trên camera giám sát và UAV (đếm lưu lượng xe, ước lượng vận tốc, bám mục tiêu liên tục), hiện tượng nhảy định danh (**ID Switch — `IDSW`**) làm sai lệch hoàn toàn số lượng đối tượng duy nhất và phá vỡ quỹ đạo chuyển động.
-
-**Mục tiêu của Multi-Object Tracking (MOT):** Liên kết các bounding box phát hiện qua từng khung hình sao cho cùng một đối tượng vật lý giữ nguyên đúng một định danh duy nhất (`#1` ở frame 1 → `#1` ở frame 2 → ... → `#1` ở frame $T$), kể cả khi bị rung lắc camera, mờ chuyển động hoặc bị che khuất tạm thời.
+Tài liệu tóm tắt cơ sở toán học của **Kalman Filter** và so sánh các thuật toán **Multi-Object Tracking (MOT)** theo hướng *Tracking-by-Detection*, tham chiếu 7 bài báo trong `docs/papers/Tracking/` (`12`–`18`).
 
 ---
 
-## 2. Cơ sở toán học của Bộ lọc Kalman (Kalman Filter)
+## 1. Vì sao chạy Detector đơn lẻ lại bị nhảy ID?
+
+Detector đơn khung hình (YOLO11, YOLOX, UAV-DETR) xử lý từng frame $I_1, I_2, \dots, I_T$ độc lập nhau và không nhớ frame trước:
+- Ở frame 1, detector trả về danh sách `[box_A, box_B, box_C]`; xe A tình cờ đứng đầu nên mang số `#1`.
+- Sang frame 2, chỉ cần có xe mới vào khung hoặc `conf` của xe A đổi nhẹ khiến thứ tự sau NMS thay đổi, xe A lập tức biến thành `#3` hoặc `#4`.
+- Lỗi nhảy ID (**ID Switch — `IDSW`**) làm đếm trùng phương tiện và đứt quỹ đạo di chuyển.
+
+**Mục tiêu của MOT:** nối các box giữa các frame liên tiếp sao cho mỗi vật thể giữ nguyên đúng 1 ID (`#1` ở frame 1 → `#1` ở frame $T$), kể cả khi drone rung lắc hoặc vật bị che khuất vài khung hình.
+
+---
+
+## 2. Cơ sở toán học của Kalman Filter
 
 *Tham chiếu: Pei et al. (`docs/papers/Tracking/12_Pei2019_Elementary_Introduction_Kalman_Filtering_1710.04055.pdf`).*
 
-### 2.1. Biểu diễn trạng thái đối tượng (State-Space Representation)
-Mỗi đối tượng đang được theo dõi (gọi là một **track**) được mô hình hóa bằng một vector trạng thái ẩn $\mathbf{x}_k$ tại thời điểm $k$ kèm theo ma trận hiệp phương sai sai số $P_k$ biểu thị độ bất định của ước lượng:
+### 2.1 Vector trạng thái của một track
+Mỗi vật thể đang bám được lưu bằng vector trạng thái $\mathbf{x}_k$ và ma trận hiệp phương sai sai số $P_k$:
+- **SORT (7 chiều):** $\mathbf{x} = [u, v, s, r, \dot{u}, \dot{v}, \dot{s}]^\top$ — tâm $(u,v)$, diện tích $s=wh$, tỉ lệ $r=w/h$ (coi như không đổi) và vận tốc.
+- **BoT-SORT (8 chiều, phù hợp cho UAV):** $\mathbf{x} = [x_c, y_c, w, h, \dot{x}_c, \dot{y}_c, \dot{w}, \dot{h}]^\top$ — ước lượng trực tiếp cả $w$ và $h$ nên ít lệch khung khi drone đổi độ cao.
 
-- **Trong SORT (`13_Bewley2016` — vector 7 chiều):**
-  $$\mathbf{x} = \begin{bmatrix} u & v & s & r & \dot{u} & \dot{v} & \dot{s} \end{bmatrix}^\top$$
-  với $(u, v)$ là tâm box, $s = w \cdot h$ là diện tích, $r = w / h$ là tỉ lệ khung (giả thiết không đổi) và $(\dot{u}, \dot{v}, \dot{s})$ là vận tốc tương ứng.
-- **Trong BoT-SORT (`17_Aharon2022` — vector 8 chiều, khuyến nghị cho UAV):**
-  $$\mathbf{x} = \begin{bmatrix} x_c & y_c & w & h & \dot{x}_c & \dot{y}_c & \dot{w} & \dot{h} \end{bmatrix}^\top$$
-  Ước lượng trực tiếp chiều rộng $w$ và chiều cao $h$ giúp tránh sai lệch hình học khi góc nhìn drone thay đổi độ cao hoặc xe rẽ hướng.
+### 2.2 Mô hình vận tốc không đổi
+Giữa 2 frame liên tiếp ở 30 FPS ($\Delta t \approx 33.3\text{ ms}$), chuyển động của vật thể có thể xấp xỉ tuyến tính:
+$$\mathbf{x}_k = F \mathbf{x}_{k-1} + \mathbf{w}_k \quad (\mathbf{w}_k \sim \mathcal{N}(\mathbf{0}, Q)), \qquad \mathbf{z}_k = H \mathbf{x}_k + \mathbf{v}_k \quad (\mathbf{v}_k \sim \mathcal{N}(\mathbf{0}, R))$$
+Trong đó: $F$ là ma trận chuyển trạng thái (ví dụ $x_{c,k} = x_{c,k-1} + \dot{x}_{c,k-1}\Delta t$), $\mathbf{z}_k = [x_c, y_c, w, h]^\top$ là box đo từ YOLO, $H = [I_{4\times 4} \mid \mathbf{0}_{4\times 4}]$, $Q$ là nhiễu chuyển động (tăng tốc/rẽ), $R$ là nhiễu định vị của detector.
 
-### 2.2. Mô hình hệ tuyến tính với giả thiết vận tốc không đổi (Constant Velocity Model)
-Trong khoảng thời gian rất ngắn giữa 2 khung hình liên tiếp ($\Delta t = 1$ frame tại 30 FPS $\approx 33.3\text{ ms}$), chuyển động của vật thể được xấp xỉ tuyến tính:
-$$\mathbf{x}_k = F \mathbf{x}_{k-1} + \mathbf{w}_k, \qquad \mathbf{w}_k \sim \mathcal{N}(\mathbf{0}, Q)$$
-$$\mathbf{z}_k = H \mathbf{x}_k + \mathbf{v}_k, \qquad \mathbf{v}_k \sim \mathcal{N}(\mathbf{0}, R)$$
+### 2.3 Hai bước lặp mỗi khung hình
 
-Trong đó:
-- $F \in \mathbb{R}^{8\times 8}$ là **ma trận chuyển trạng thái** (ví dụ $x_{c,k} = x_{c,k-1} + \dot{x}_{c,k-1} \cdot \Delta t$).
-- $\mathbf{z}_k = [x_c, y_c, w, h]^\top$ là **vector quan sát (measurement)** lấy trực tiếp từ bounding box của YOLO11 ở frame $k$.
-- $H = [I_{4\times 4} \mid \mathbf{0}_{4\times 4}]$ là **ma trận quan sát** ánh xạ từ không gian trạng thái 8D về tọa độ box 4D.
-- $Q$ là **hiệp phương sai nhiễu quá trình** (độ bất định do vật thể tăng tốc, phanh gấp hoặc đổi hướng).
-- $R$ là **hiệp phương sai nhiễu đo** (sai số định vị bounding box của detector).
+1. **Predict (Dự đoán trước khi có box mới):**
+   $$\hat{\mathbf{x}}_{k|k-1} = F \hat{\mathbf{x}}_{k-1|k-1}, \qquad P_{k|k-1} = F P_{k-1|k-1} F^\top + Q$$
+   Dịch khung theo vận tốc cũ; độ bất định $P$ tăng thêm $Q$.
 
-### 2.3. Chu trình đệ quy 2 bước: Predict (Dự đoán) & Update (Cập nhật)
-
-#### Bước 1 — Dự đoán (Time Update / Predict)
-Trước khi đọc kết quả detector ở frame $k$, Kalman Filter dự đoán vị trí mà quỹ đạo `#1` **lẽ ra sẽ xuất hiện** ở frame $k$:
-$$\hat{\mathbf{x}}_{k|k-1} = F \hat{\mathbf{x}}_{k-1|k-1}$$
-$$P_{k|k-1} = F P_{k-1|k-1} F^\top + Q$$
-*Ý nghĩa:* Tâm box dịch chuyển theo vận tốc cũ; độ bất định $P_{k|k-1}$ tăng thêm một lượng $Q$ vì chưa có quan sát mới.
-
-#### Bước 2 — Cập nhật (Measurement Update / Correct)
-Sau khi ghép cặp được quỹ đạo `#1` với một box detector $\mathbf{z}_k$ ở frame $k$, Kalman Filter tính **độ lệch dự đoán (innovation)** $\mathbf{y}_k = \mathbf{z}_k - H \hat{\mathbf{x}}_{k|k-1}$ và **hệ số khuếch đại Kalman (Kalman Gain)** $K_k$:
-$$S_k = H P_{k|k-1} H^\top + R$$
-$$K_k = P_{k|k-1} H^\top S_k^{-1}$$
-$$\hat{\mathbf{x}}_{k|k} = \hat{\mathbf{x}}_{k|k-1} + K_k \left(\mathbf{z}_k - H \hat{\mathbf{x}}_{k|k-1}\right)$$
-$$P_{k|k} = (I - K_k H) P_{k|k-1}$$
-
-*Trực giác quan trọng về $K_k$:*
-- Nếu detector định vị rất chính xác ($R$ nhỏ) → $K_k$ tiến về $1$ → bộ lọc **tin nhiều vào box detector mới** và cập nhật lại vận tốc ngay.
-- Nếu detector nhiễu mạnh hoặc box bị giật ($R$ lớn) → $K_k$ nhỏ → bộ lọc **tin nhiều vào quỹ đạo mượt mà từ quá khứ**, giúp chống rung box.
+2. **Update (Cập nhật sau khi ghép trúng box $\mathbf{z}_k$):**
+   $$S_k = H P_{k|k-1} H^\top + R, \qquad K_k = P_{k|k-1} H^\top S_k^{-1}$$
+   $$\hat{\mathbf{x}}_{k|k} = \hat{\mathbf{x}}_{k|k-1} + K_k \left(\mathbf{z}_k - H \hat{\mathbf{x}}_{k|k-1}\right), \qquad P_{k|k} = (I - K_k H) P_{k|k-1}$$
+   - Detector chính xác ($R$ nhỏ) → $K_k$ gần `1` → tin box mới nhiều hơn.
+   - Detector giật/nhiễu ($R$ lớn) → $K_k$ nhỏ → tin quỹ đạo cũ nhiều hơn để làm mượt box.
 
 ---
 
-## 3. Luồng xử lý Tracking-by-Detection cho UAV & Ví dụ giữ ID `#1 → #1`
-
-### 3.1. Sơ đồ luồng xử lý chuẩn (tích hợp Bù chuyển động camera UAV)
+## 3. Luồng xử lý & ví dụ giữ ID `#1 → #1`
 
 ```mermaid
 flowchart TD
-    A["Frame k tu camera UAV"] --> B["Detector YOLO11 -> Tap box D_high va D_low"]
-    C["Cac quy dao dang theo doi o frame k-1 (#1, #2, ...)"] --> D["Kalman Predict: Du doan vi tri tai frame k"]
-    D --> E["CMC (Camera Motion Compensation): Dich chuyen trang thai theo chuyen dong nen UAV"]
-    B --> F["Tang 1: Tinh chi phi (IoU + ReID/Mahalanobis) & Ghep Hungarian voi D_high"]
+    A["Frame k từ UAV"] --> B["Detector YOLO11 -> Box điểm cao D_high và điểm thấp D_low"]
+    C["Track đang bám ở frame k-1 (#1, #2, ...)"] --> D["Kalman Predict: dự đoán vị trí ở frame k"]
+    D --> E["CMC: bù chuyển động nền của drone"]
+    B --> F["Tầng 1: Ghép Hungarian với D_high (IoU / Mahalanobis / Re-ID)"]
     E --> F
-    F --> G["Cap nhat Kalman Update cho cac track khop -> Giu nguyen ID cu (#1 -> #1)"]
-    F --> H["Tang 2 (ByteTrack): Lay track chua khop ghep tiep voi D_low (box bi mo/che khuat)"]
+    F --> G["Kalman Update -> giữ nguyên ID cũ (#1 -> #1)"]
+    F --> H["Tầng 2 (ByteTrack): Track chưa khớp ghép tiếp với D_low"]
     H --> G
-    H --> I["Track van mat dau -> Giu trong track_buffer (max_age = 30 frame), chua xoa ID"]
-    F --> J["Box D_high moi chua khop track nao -> Khoi tao ID moi sau min_hits frame"]
+    H --> I["Track vẫn mất dấu -> giữ trong track_buffer (30 frame), chưa xóa"]
+    F --> J["Box D_high mới chưa khớp -> tạo ID mới sau min_hits frame"]
 ```
 
-### 3.2. Ví dụ số từng bước: Tại sao xe `#1` ở frame 1 vẫn là `#1` ở frame 2, 3, 4?
-
-Giả sử một chiếc ô tô (`car`) di chuyển sang phải khoảng $+10\text{ px/frame}$:
-
-1. **Frame 1 (Khởi tạo):**
-   - YOLO phát hiện 1 box ở tọa độ tâm $(100, 200)$, kích thước $60 \times 40$.
-   - Tracker cấp định danh **`ID = #1`** và khởi tạo Kalman Filter: $\hat{\mathbf{x}}_1 = [100, 200, 60, 40, 0, 0, 0, 0]^\top$.
-2. **Frame 2 (Duy trì `#1 → #1` dù thứ tự box từ YOLO thay đổi):**
-   - YOLO trả về 2 box: `Box_0` ở $(500, 300)$ (xe mới vào khung, `conf=0.92`) và `Box_1` ở $(110, 200)$ (`conf=0.81`).
-   - Kalman Predict dự đoán `#1` ở quanh $(100, 200)$.
-   - Ma trận IoU giữa track `#1` với `[Box_0, Box_1]` cho kết quả: $\text{IoU}(\#1, \text{Box\_0}) = 0.00$, $\text{IoU}(\#1, \text{Box\_1}) = 0.71 > 0.30$.
-   - Thuật toán **Hungarian** ghép cặp 1–1 tối ưu: `Box_1` nhận lại đúng **`ID = #1`** (dù nó nằm ở vị trí thứ 2 trong danh sách đầu ra YOLO!). Kalman Update cập nhật vận tốc của `#1` thành $\dot{x}_c \approx +10\text{ px/frame}$. Còn `Box_0` không khớp track nào nên được cấp `ID = #2`.
-3. **Frame 3 (Xe `#1` bị tán cây che khuất một phần — điểm `conf` tụt xuống `0.18`):**
-   - Nếu chỉ dùng ngưỡng cứng `conf >= 0.25`, xe `#1` bị mất box (FN).
-   - **Với ByteTrack / BoT-SORT:** Kalman Predict tự dịch vị trí dự kiến của `#1` sang $(120, 200)$. Ở **Tầng 2**, box điểm thấp (`conf=0.18`) tại $(121, 200)$ có $\text{IoU} = 0.92$ với dự đoán của `#1` → **vẫn nối trúng `ID = #1`**!
-   - Nếu xe `#1` bị che khuất **hoàn toàn** (không có bất kỳ box nào), tracker **không xóa `#1` ngay** mà giữ trạng thái dự đoán trong bộ đệm **`track_buffer`** (thường 30 frame $\approx 1$ giây).
-4. **Frame 4 (Xe `#1` đi ra khỏi tán cây tại $(130, 200)$):**
-   - Kalman Filter đã tiếp tục dự đoán vị trí `#1` dịch từ $(120, 200) \to (130, 200)$ trong thời gian bị che khuất.
-   - Khi YOLO phát hiện lại xe ở $(130, 200)$, box mới khớp ngay với vị trí dự đoán của track `#1` đang chờ trong `track_buffer` → **giữ trọn vẹn `ID = #1`**, không bị nhảy thành `#3` hay `#4`.
+### Ví dụ minh họa từng bước
+Giả sử một xe ô tô đi sang phải `+10 px/frame`:
+1. **Frame 1:** YOLO thấy 1 box tại tâm `(100, 200)`, cỡ `60×40` → cấp **`ID #1`**, khởi tạo $\hat{\mathbf{x}}_1 = [100, 200, 60, 40, 0, 0, 0, 0]^\top$.
+2. **Frame 2:** YOLO trả về 2 box: `Box_0` ở `(500, 300)` (`conf=0.92`) và `Box_1` ở `(110, 200)` (`conf=0.81`). Kalman dự đoán `#1` quanh `(100, 200)` → `IoU(#1, Box_0) = 0.00`, `IoU(#1, Box_1) = 0.71`. Hungarian ghép `Box_1` vào **`ID #1`** (dù nó đứng thứ 2 trong list YOLO), cập nhật vận tốc $\dot{x}_c \approx +10$; còn `Box_0` nhận `ID #2`.
+3. **Frame 3 (bị cây che 1 phần, `conf` tụt còn `0.18`):** Kalman dự đoán `#1` sang `(120, 200)`. Ở tầng 2 của ByteTrack/BoT-SORT, box điểm thấp tại `(121, 200)` có `IoU = 0.92` nên vẫn giữ đúng **`ID #1`**. Nếu bị che kín hẳn, tracker giữ `#1` trong `track_buffer` (`30` frame ≈ `1s`) chứ không xóa ngay.
+4. **Frame 4 (ra khỏi vùng che tại `(130, 200)`):** Kalman đã dịch dự đoán sang `(130, 200)`, khớp thẳng với box mới → giữ nguyên **`ID #1`**, không bị nhảy sang `#3`.
 
 ---
 
-## 4. So sánh 5 Giải pháp Truy vết Đa đối tượng (MOT) dựa trên Kalman Filter
+## 4. So sánh 5 thuật toán MOT & vai trò của CMC trên UAV
 
-| Thuật toán | Bài báo (`docs/papers/Tracking/`) | Mô hình Kalman & Cơ chế ghép cặp | Điểm mạnh cốt lõi | Hạn chế & Mức độ phù hợp cho UAV |
+| Thuật toán | Bài báo | Cơ chế chính | Ưu điểm | Hạn chế trên UAV |
 | :--- | :--- | :--- | :--- | :--- |
-| **SORT** | `13_Bewley2016` (ICIP 2016) | KF 7D + Hungarian theo **IoU** | Siêu nhẹ, tốc độ tracker >200 FPS, dễ cài đặt làm mốc đối chiếu | `IDSW` cao khi che khuất hoặc khi drone xoay/nghiêng camera |
-| **DeepSORT** | `14_Wojke2017` (ICIP 2017) | KF 8D + **Mahalanobis** + **Re-ID Cosine** + Matching Cascade | Giảm ~45% `IDSW` sau che khuất dài nhờ nhận dạng ngoại hình | Tốn thêm chi phí mạng Re-ID; vật thể UAV `<32×32` px rất mờ nên Re-ID kém ổn định |
-| **ByteTrack** | `15_Zhang2022` (ECCV 2022) | KF + **Ghép 2 tầng (`D_high` → `D_low`)** | Rất nhanh, giữ ID rất tốt khi mờ chuyển động/che khuất 1 phần, không cần Re-ID | Thiếu bù chuyển động camera (CMC) khi UAV đảo góc bay nhanh |
-| **OC-SORT** | `16_Cao2023` (CVPR 2023) | KF lấy **quan sát làm trung tâm** (`ORU`, `OCM`, `OCR`) | Xóa sai số tích lũy Kalman khi vật thể đổi hướng phi tuyến hoặc che khuất lâu | Tốt cho chuyển động phức tạp; nên kết hợp thêm CMC khi camera rung lắc mạnh |
-| **BoT-SORT** | `17_Aharon2022` (2022) | KF 8D `[xc,yc,w,h,...]` + **CMC (bù chuyển động camera)** + ByteTrack 2 tầng + tùy chọn Re-ID | **Tối ưu nhất cho video UAV/Drone**, chống nhảy ID hàng loạt khi camera di chuyển; tích hợp sẵn trong Ultralytics YOLO11 | Bước CMC tốn thêm vài ms/frame (nên dùng `gmc_method: sparseOptFlow` để cân bằng FPS) |
+| **SORT** | `13_Bewley2016` | KF 7D + Hungarian theo IoU | Nhẹ, nhanh (`>200 FPS`), dễ làm baseline | Nhảy ID nhiều khi che khuất hoặc drone xoay |
+| **DeepSORT** | `14_Wojke2017` | KF 8D + Mahalanobis + Re-ID Cosine + Cascade | Giảm ~45% `IDSW` sau che khuất dài | Thêm mạng Re-ID chậm hơn; vật `<32px` quá mờ nên Re-ID kém hiệu quả |
+| **ByteTrack** | `15_Zhang2022` | KF + ghép 2 tầng (`D_high` → `D_low`) | Nhanh, giữ ID tốt khi mờ/khuất 1 phần, không cần Re-ID | Không có bù chuyển động camera (CMC) |
+| **OC-SORT** | `16_Cao2023` | KF lấy quan sát làm trung tâm (`ORU`, `OCM`, `OCR`) | Chống trôi Kalman khi vật đổi hướng hoặc khuất lâu | Nên kết hợp thêm CMC khi drone rung mạnh |
+| **BoT-SORT** | `17_Aharon2022` | KF 8D + **CMC** + ByteTrack 2 tầng + tùy chọn Re-ID | **Phù hợp nhất cho UAV**, tích hợp sẵn trong Ultralytics (`botsort.yaml`) | Bước CMC tốn thêm vài ms/frame (nên chọn `sparseOptFlow`) |
 
-### Vì sao Camera Motion Compensation (CMC) đặc biệt quan trọng trên UAV?
-Khác với camera giao thông gắn cố định trên cột, **camera trên drone bay và rung liên tục**. Khi drone xoay góc chỉ $2^\circ$, toàn bộ khung hình 4K (`3840×2160`) có thể dịch chuyển $50\text{–}100\text{ px}$ chỉ trong 1 frame — lớn hơn cả kích thước một chiếc xe (`30×30 px`)! Khi đó, dự đoán vị trí của Kalman Filter (chỉ tính vận tốc tương đối của xe) sẽ có `IoU = 0` với box mới, khiến **toàn bộ xe trên khung hình đồng loạt nhảy ID**.
+### Vì sao cần Camera Motion Compensation (CMC) trên drone?
+Khi drone xoay góc chỉ $2^\circ$, toàn khung hình có thể trượt `50–100 px` trong 1 frame — lớn hơn cả chiều ngang một chiếc xe hay người. Nếu không bù chuyển động nền, box dự đoán của Kalman bị lệch hẳn (`IoU = 0`), làm cả khung hình đồng loạt nhảy ID.
 
-**BoT-SORT (`17_Aharon2022`)** giải quyết triệt để bằng cách ước lượng ma trận biến đổi Affine $M_{k-1}^k = [A_{2\times 2} \mid T_{2\times 1}]$ giữa nền của frame $k-1$ và frame $k$ (dùng *sparse optical flow + RANSAC*), rồi chiếu toàn bộ trạng thái và hiệp phương sai Kalman sang hệ tọa độ khung hình mới trước khi ghép cặp:
+**BoT-SORT** ước lượng ma trận biến đổi Affine $M_{k-1}^k = [A_{2\times 2} \mid T_{2\times 1}]$ giữa nền 2 frame liên tiếp (*sparse optical flow + RANSAC*), rồi chiếu trạng thái Kalman sang tọa độ frame mới trước khi ghép cặp:
 $$\hat{\mathbf{x}}'_{k|k-1} = \tilde{M}_{k-1}^k \hat{\mathbf{x}}_{k|k-1} + \tilde{T}_{k-1}^k, \qquad P'_{k|k-1} = \tilde{M}_{k-1}^k P_{k|k-1} (\tilde{M}_{k-1}^k)^\top$$
 
 ---
 
-## 5. Bộ chỉ số đánh giá chất lượng giữ ID & Bám vết (MOT Metrics)
+## 5. Bộ chỉ số đánh giá Tracking
 
-*Tham chiếu: Luiten et al. (`docs/papers/Tracking/18_Luiten2021_HOTA_Higher_Order_Tracking_Accuracy_2009.07736.pdf`), Zhu et al. (`docs/papers/Detection/08_Zhu2021_VisDrone_Detection_Tracking_TPAMI_2001.06303.pdf`).*
+*Tham chiếu: Luiten et al. (`18_Luiten2021_HOTA`), Zhu et al. (`08_Zhu2021_VisDrone`).*
 
-Khi đánh giá tracker trên chuỗi VisDrone-VID (vốn đã có sẵn `target_id` thật ở cột thứ 2 trong file GT `.txt`), cần báo cáo đầy đủ:
-
-| Chỉ số | Công thức / Định nghĩa | Đo lường khía cạnh nào? |
-| :--- | :--- | :--- |
-| **`HOTA`** *(khuyến nghị chính)* | $\text{HOTA}_\alpha = \sqrt{\text{DetA}_\alpha \cdot \text{AssA}_\alpha}$ (tích phân $\alpha \in [0.05, 0.95]$) | Cân bằng công bằng giữa phát hiện (`DetA`) và liên kết giữ ID (`AssA`) |
-| **`DetA` / `AssA` / `LocA`** | Thành phần phân rã của HOTA | Chẩn đoán lỗi đến từ **Detector yếu** (`DetA` thấp) hay **Tracker hay nhảy ID** (`AssA` thấp) |
-| **`IDSW`** *(hay `IDS`)* | Tổng số lần 1 đối tượng GT đổi sang ID khác | **Đo trực tiếp lỗi nhảy ID `#1 → #3/#4`** (càng gần `0` càng tốt) |
-| **`IDF1`** (`IDP`, `IDR`) | $\frac{2\cdot\text{IDTP}}{2\cdot\text{IDTP} + \text{IDFP} + \text{IDFN}}$ | Tỷ lệ duy trì **cùng một ID duy nhất** xuyên suốt toàn bộ video |
-| **`MOTA` / `MOTP`** | $\text{MOTA} = 1 - \frac{\sum(\text{FN}+\text{FP}+\text{IDSW})}{\sum \text{GT}}$ | Chuẩn CLEAR-MOT cổ điển của VisDrone-MOT và UAVDT |
-| **`Frag` (`FM`) / `MT` / `ML`** | Số lần đứt quỹ đạo; tỷ lệ bám $\ge 80\%$ / $< 20\%$ thời gian sống | Độ liền mạch và bền vững của quỹ đạo theo thời gian |
+| Chỉ số | Công thức / Ý nghĩa |
+| :--- | :--- |
+| **`HOTA`** | $\sqrt{\text{DetA} \cdot \text{AssA}}$ trung bình theo $\alpha \in [0.05, 0.95]$ — đo cân bằng phát hiện (`DetA`) và giữ ID (`AssA`) |
+| `DetA` / `AssA` / `LocA` | Thành phần phân rã của HOTA để biết lỗi nằm ở detector hay ở tracker |
+| **`IDSW`** (`IDS`) | Số lần đổi ID của 1 vật thể (`#1 → #3`) — càng gần `0` càng tốt |
+| **`IDF1`** (`IDP`, `IDR`) | $\frac{2\cdot\text{IDTP}}{2\cdot\text{IDTP} + \text{IDFP} + \text{IDFN}}$ — tỷ lệ giữ đúng 1 ID xuyên suốt video |
+| `MOTA` / `MOTP` | $1 - \frac{\sum(\text{FN}+\text{FP}+\text{IDSW})}{\sum \text{GT}}$ — chuẩn CLEAR-MOT cổ điển |
+| `Frag` / `MT` / `ML` | Số lần đứt quỹ đạo; tỷ lệ bám $\ge 80\%$ / $< 20\%$ thời gian xuất hiện |
 
 ---
 
-## 6. Khuyến nghị tích hợp vào Hệ thống
+## 6. Kế hoạch áp dụng trong dự án
 
-1. **Giai đoạn 1 (Benchmark Tracker ngay trên YOLO11m):** Tận dụng cột `target_id` có sẵn trong `uav0000268_05773_v.txt` để so sánh trực tiếp **ByteTrack** (`bytetrack.yaml`) vs **BoT-SORT có CMC** (`botsort.yaml`, `gmc_method: sparseOptFlow`, `track_buffer: 30`, `track_high_thresh: 0.25`, `track_low_thresh: 0.10`).
-2. **Giai đoạn 2 (Khắc phục nguyên nhân gốc của FN trên 4K):** Theo phân tích HOTA, tracker mạnh đến đâu cũng bị giới hạn bởi `DetA` của detector. Do đó cần kết hợp nâng `Recall` vật thể nhỏ (fine-tune VisDrone-VID + SAHI/P2 head) với **BoT-SORT (CMC)** để tối ưu đồng thời cả `DetA` lẫn `AssA`.
-3. **Lưu ý Re-ID trên UAV:** Với ảnh drone có nhiều vật thể nhỏ `<32×32 px`, nên so sánh ablation giữa **BoT-SORT không Re-ID (`with_reid: False`, nhanh, ít nhiễu)** và **BoT-SORT có Re-ID (`with_reid: True`)** để chứng minh lựa chọn tối ưu giữa `IDF1/IDSW` và `FPS_e2e`.
+1. Gắn trọng số fine-tune mới nhất (`outputs/train/v3_al508/weights/best.pt`, `conf = 0.35`) vào **ByteTrack** (`bytetrack.yaml`) và **BoT-SORT có CMC** (`botsort.yaml`, `gmc_method: sparseOptFlow`, `track_buffer: 30`).
+2. So sánh `HOTA`, `IDF1`, `MOTA`, `IDSW`, `FPS_e2e` trên file `gt/gt.txt` xuất từ CVAT (và trên tập `val/`/`test/` độc lập sau khi xuất nhãn).
+3. Thử nghiệm bật/tắt `with_reid` trên BoT-SORT để xem trên ảnh UAV nhiều vật `< 32×32 px`, bật Re-ID có lợi cho `IDF1/IDSW` hay chỉ làm giảm `FPS_e2e`.

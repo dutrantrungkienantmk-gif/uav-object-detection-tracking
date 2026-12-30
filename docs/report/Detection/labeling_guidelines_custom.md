@@ -1,52 +1,50 @@
-# Quy ước Gán nhãn Dữ liệu — `visdrone_custom.mp4` (6 Lớp Chính + `other`)
+# Quy ước Gán nhãn 6 Lớp & Chia Tập (`visdrone_custom`)
 
-Tài liệu thống nhất bộ nhãn, quy tắc vẽ bounding box và quy tắc chia tập dữ liệu ở mức video (**Video-Level Split** chống rò rỉ dữ liệu) với video huấn luyện nguồn `data/raw/custom_videos/train/visdrone_custom.mp4` (`1920×1080`, `30 FPS`, `5,746` frame, `191.53` giây).
+Quy ước thống nhất cho toàn bộ quá trình gán nhãn trên CVAT (cấu hình lớp tại [configs/visdrone_custom.yaml](../../../configs/visdrone_custom.yaml)).
 
 ---
 
-## 1. Bảng 6 nhãn chính (file cấu hình: `configs/visdrone_custom.yaml`)
+## 1. 6 nhãn chính
 
-| Class ID | Tên nhãn | Định nghĩa & Phạm vi gán nhãn | Quy tắc vẽ Bounding Box |
+| Class ID | Nhãn | Phạm vi đối tượng | Cách vẽ khung |
 | :-: | :--- | :--- | :--- |
-| `0` | **`person`** | Ngư dân, người đi bộ, tiểu thương, người đứng/ngồi giao dịch hoặc đứng trên thuyền nhìn thấy rõ | Gộp chung cả đứng & ngồi thành 1 lớp `person` duy nhất; ôm gọn thân người kể cả nón lá/mũ đang đội |
-| `1` | **`boat`** | Tàu cá lớn neo dọc cầu cảng, thuyền gỗ, thuyền có vó đang chạy hoặc neo đậu trên mặt nước | Ôm gọn **thân tàu + cabin**; **không** kéo khung bao dài theo 2 cần vó / sào mảnh nhô ra mặt nước để giữ IoU chính xác |
-| `2` | **`motorbike`** | Xe máy đang di chuyển trên đường/cầu cảng và xe máy đỗ nhìn thấy rõ hình | Ôm gọn xe máy (nếu chở thùng cá/thùng xốp nhỏ gắn liền trên yên thì ôm gọn phần xe; người lái gán thêm 1 box `person` riêng) |
-| `3` | **`bicycle`** | Xe đạp di chuyển hoặc đỗ ven cầu cảng (nhận diện qua khung mảnh & bánh nan hoa) | Ôm gọn thân xe đạp; phân biệt rõ với `motorbike`; người đạp xe gán thêm 1 box `person` riêng |
-| `4` | **`truck`** | Xe tải thùng kín, xe đông lạnh chở hải sản đậu và di chuyển trên cầu cảng | Ôm trọn **cabin + thùng hàng** thành 1 box thống nhất |
-| `5` | **`car`** | Ô tô con, xe bán tải (xuất hiện rải rác ở khu dân cư đầu video và cuối cầu cảng) | Ôm gọn thân xe |
+| `0` | **`person`** | Người đi bộ, ngư dân, tiểu thương, người trên thuyền, người tắm biển nhìn thấy rõ | Gộp đứng và ngồi thành 1 lớp `person`; ôm gọn người kể cả mũ/nón |
+| `1` | **`boat`** | Tàu cá, thuyền gỗ, thuyền thúng/vó đang chạy hoặc neo đậu | Ôm gọn **thân tàu + cabin**; **không** kéo khung theo 2 cần vó hoặc sào dài nhô ra |
+| `2` | **`motorbike`** | Xe máy đang chạy hoặc đỗ | Ôm gọn thân xe (kể cả thùng hàng gắn trên yên); người lái vẽ thêm 1 box `person` riêng |
+| `3` | **`bicycle`** | Xe đạp đang chạy hoặc đỗ | Ôm gọn xe đạp; người đạp vẽ thêm 1 box `person` riêng |
+| `4` | **`truck`** | Xe tải thùng kín, xe đông lạnh | Ôm trọn cabin + thùng hàng thành 1 box |
+| `5` | **`car`** | Ô tô con, bán tải | Ôm gọn thân xe |
 
 ---
 
-## 2. Quy tắc nhóm `other` / `ignore` (không đưa vào 6 lớp đánh giá)
+## 2. Quy tắc vùng `ignore` & vật thể bỏ qua
 
-Áp dụng đúng tinh thần vùng bỏ qua (`ignored_regions` & `others`) của benchmark VisDrone để tránh nhiễu nhãn và tránh mất cân bằng lớp cực đoan:
+Nguyên tắc chung: **chỉ gán nhãn các vật nhìn rõ bằng mắt thường; vật quá mờ hoặc không xác định chắc chắn là lớp gì thì bỏ qua, không vẽ bừa.**
 
-- **Xe chuyên dụng hiếm (`other`):** Xe lu (`road_roller` màu cam-đỏ xuất hiện lẻ tẻ ở đoạn cuối cầu cảng `t=168s–192s`), xe đẩy tay chở thùng cá. Khi gán trên CVAT có thể đánh nhãn `other` (hoặc không gán vào 6 lớp trên; khi xuất tập Train có thể tô xám trung tính `(114, 114, 114)` lên vùng `other/ignore`).
-- **Đối tượng ngoài phạm vi (bỏ qua hoàn toàn, không vẽ box):**
-  - Đàn chim bay trên trời (`t=0s–24s`).
-  - Rổ, thau, xô nhựa, thùng xốp đựng hải sản xếp dọc mặt cầu cảng.
-  - Mọi đối tượng quá nhỏ/quá mờ ở đường chân trời (**kích thước `< 12 × 12 px`**).
-  - Đám đông người hoặc bãi xe máy dính chùm không thể tách từng cá thể ở rất xa → khoanh 1 vùng **`ignore`** bao quanh khu vực đó.
-
----
-
-## 3. Quy tắc giữ nhất quán Track ID (khi gán nhãn cho bài toán Tracking)
-
-Nếu gán nhãn theo chuỗi video (khuyến nghị dùng **CVAT** với tính năng *Track mode + Interpolation*):
-- Mỗi đối tượng vật lý giữ nguyên **1 `track_id` duy nhất** (`#1` ở frame $t$ → `#1` ở frame $t+1$) xuyên suốt thời gian xuất hiện trong khung hình.
-- Nếu đối tượng bị che khuất hoàn toàn (bởi mái tôn, xe tải hoặc người khác) rồi xuất hiện lại, đánh dấu thuộc tính **`occluded`** trong các frame bị khuất và **nối tiếp đúng `track_id` cũ** khi hiện ra lại.
-- Nếu đối tượng đi ra khỏi mép ảnh hoàn toàn thì kết thúc track (`outside`).
+- **Gán `ignore` (loại khỏi 6 lớp đánh giá):**
+  - Xe chuyên dụng hiếm không thuộc 6 lớp (ví dụ xe lu màu đỏ-cam cuối cầu cảng, xe đẩy tay chở cá).
+  - Cụm đám đông hoặc bãi xe dính sát nhau ở rất xa (`< 12 × 12 px`) không thể tách từng cá thể → khoanh 1 khung `ignore` gọn quanh cụm đó.
+- **Không vẽ box:**
+  - Chim bay, rổ/thau/xô/thùng xốp dưới đất hoặc trên thuyền, dù/ghế bãi biển, bóng nước.
+  - Vật thể đơn lẻ quá nhỏ/quá mờ ở chân trời (`< 12 × 12 px`).
 
 ---
 
-## 4. Quy tắc chia tập Train / Validation / Test (Video-Level Split — Chống Data Leakage)
+## 3. Quy tắc Track ID trên CVAT
 
-Theo phản hồi chuyên môn từ Giảng viên về **chống rò rỉ dữ liệu bối cảnh (Video-level Data Leakage)**, cấu trúc chuẩn hóa của dự án tách tập theo **từng video độc lập**:
+- Mỗi đối tượng giữ nguyên **1 `track_id`** duy nhất từ lúc xuất hiện đến lúc khuất hẳn.
+- Nếu vật bị che khuất tạm thời rồi hiện lại, bật trạng thái `occluded` ở các frame bị che và nối tiếp đúng `track_id` cũ.
+- Khi vật đi ra khỏi mép ảnh thì kết thúc track (`outside`).
+- Với bước lấy mẫu thưa (từ `~0.5s` trở lên giữa 2 frame liên tiếp, góc drone đổi mạnh), không nội suy khung ảo (`max_age = 0`) để tránh tạo box trống trôi trên nền.
 
-| Tập | Vị trí video thô (`data/raw/custom_videos/`) | Vị trí dữ liệu đã xuất (`data/processed/visdrone_custom/`) | Vai trò |
+---
+
+## 4. Quy tắc chia tập Train / Val / Test (Video-Level Split)
+
+Chia theo **video và địa điểm** để tránh rò rỉ dữ liệu: các video quay cùng một địa điểm (`01+17`, `03+10`, `04+07`, `05+06`, `16+18`) luôn nằm chung trong 1 tập. Chi tiết danh sách 19 video xem tại [data/README.md](../../../data/README.md).
+
+| Tập | Video nguồn (`data/raw/custom_videos/`) | Khung hình (`data/processed/visdrone_custom/`) | Vai trò |
 | :--- | :--- | :--- | :--- |
-| **Train** | `train/visdrone_custom.mp4` | `train/` (**`508` ảnh**, `33.354` box 6 lớp, `66` vùng `ignore`, `gt/gt.txt`) | Nguồn huấn luyện chính (khi chưa có video Val riêng, tách nội bộ `train_splits/bootstrap_v*` có vùng đệm `buffer = 3` để theo dõi hội tụ) |
-| **Validation** | `val/` *(để trống — bổ sung video UAV độc lập)* | `val/` *(để trống `images/`, `labels/`, `gt/`)* | Tinh chỉnh siêu tham số, chọn ngưỡng `conf` & checkpoint `best.pt` với `--mode official` |
-| **Test** | `test/` *(để trống — bổ sung video UAV độc lập)* | `test/` *(để trống `images/`, `labels/`, `gt/`)* | Đánh giá cuối cùng **Zero Data Leakage** (tuyệt đối không đưa vào huấn luyện) |
-
-*(Ghi chú lịch sử: Ở bước trích khung ban đầu trên CVAT Tuần 2, `visdrone_custom.mp4` từng được chia thành 3 đoạn thời gian `0–132s` / `135–152s` / `155–191.5s` có vùng đệm `3s` qua 6 Jobs; từ vòng Active Learning `v3_al508` trở đi toàn bộ `508` ảnh của video này được gom thống nhất vào `train/`, giải phóng hoàn toàn `val/` và `test/` cho các video UAV mới độc lập.)*
+| **`train/`** | `11` video (`415.4s`, `69.9%`), gồm `visdrone_custom.mp4` + 10 video mở rộng | `508` ảnh GT sạch từ `visdrone_custom.mp4` (`33,354` box, `66` `ignore`, `gt/gt.txt`) | Huấn luyện chính (tạm tách `train_splits/bootstrap_v*` có đệm `3` frame khi mới có 1 video GT) |
+| **`val/`** | `4` video độc lập (`59.2s`, `10.0%`: `04, 05, 06, 07`) | `81` ảnh đã trích và kiểm định trên CVAT (`Job #27..#30`: `8,205` box + `52` `ignore`), chờ xuất `labels/` | Chọn siêu tham số, ngưỡng `conf` và checkpoint tốt nhất (`--mode official`) |
+| **`test/`** | `4` video độc lập (`119.2s`, `20.1%`: `02, 15, 16, 18`) | `151` ảnh đã trích, chưa gán nhãn | Chấm điểm cuối cùng không rò rỉ dữ liệu (không dùng để train hay chọn tham số) |
