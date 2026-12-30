@@ -16,19 +16,24 @@ env/
 Thumbs.db
 .ipynb_checkpoints/
 
-data/raw/**/sequences/
-data/processed/
-data/annotations/cvat_backups/
 .cvat/
+data/annotations/cvat_backups/
+data/processed/visdrone_custom/cvat_backups/
+data/raw/**/sequences/
 
-outputs/train/**/weights/*.pt
-outputs/train/**/train_batch*.jpg
-outputs/train/**/val_batch*.jpg
+outputs/train/**/weights/last.pt
 
-*.mp4
-*.avi
-*.mov
-*.mkv
+data/raw/custom_videos/train/08_Video18s.mp4
+data/raw/custom_videos/train/09_Video19s.mp4
+data/raw/custom_videos/train/12_Video25s.mp4
+data/raw/custom_videos/train/17_Video38s.mp4
+data/raw/custom_videos/train/visdrone_custom.mp4
+outputs/test_Video1/Video1_v3_demo.mp4
+outputs/v1_demo/train_v1_demo.mp4
+outputs/v2_demo/train_v2_demo.mp4
+outputs/v3_demo/train_v3_demo.mp4
+outputs/yolo11m_visdrone_det_img1280_visdrone_custom/demo.mp4
+
 *.onnx
 *.engine
 *.part

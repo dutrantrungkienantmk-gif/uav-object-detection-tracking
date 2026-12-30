@@ -1,0 +1,11 @@
+path: D:/object_dectection_tracking/data/processed/visdrone_custom
+train: D:/object_dectection_tracking/data/processed/visdrone_custom/train_splits/bootstrap_v3_train.txt
+val: D:/object_dectection_tracking/data/processed/visdrone_custom/train_splits/bootstrap_v3_val.txt
+nc: 6
+names:
+  0: person
+  1: boat
+  2: motorbike
+  3: bicycle
+  4: truck
+  5: car

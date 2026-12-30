@@ -1,0 +1,71 @@
+{
+  "source_video": "data\\raw\\custom_videos\\visdrone_custom.mp4",
+  "resolution": "1920x1080",
+  "video_fps": 30.0,
+  "total_video_frames": 5746,
+  "duration_s": 191.53,
+  "stride": 11,
+  "effective_sampling_fps": 2.73,
+  "jpeg_quality": 95,
+  "classes": [
+    "person",
+    "boat",
+    "motorbike",
+    "bicycle",
+    "truck",
+    "car"
+  ],
+  "time_boundaries_s": {
+    "train": [
+      0.0,
+      132.0
+    ],
+    "buffer_1": [
+      132.0,
+      135.0
+    ],
+    "val": [
+      135.0,
+      152.0
+    ],
+    "buffer_2": [
+      152.0,
+      155.0
+    ],
+    "test": [
+      155.0,
+      191.5
+    ]
+  },
+  "buffer_frames_excluded": 178,
+  "total_exported_frames": 508,
+  "splits": {
+    "train": {
+      "raw_frames_in_segment": 3961,
+      "exported_frames": 361,
+      "share_pct": 71.06,
+      "first_frame": 1,
+      "last_frame": 3961,
+      "first_t": 0.0,
+      "last_t": 132.0
+    },
+    "val": {
+      "raw_frames_in_segment": 511,
+      "exported_frames": 47,
+      "share_pct": 9.25,
+      "first_frame": 4051,
+      "last_frame": 4557,
+      "first_t": 135.0,
+      "last_t": 151.867
+    },
+    "test": {
+      "raw_frames_in_segment": 1096,
+      "exported_frames": 100,
+      "share_pct": 19.69,
+      "first_frame": 4651,
+      "last_frame": 5740,
+      "first_t": 155.0,
+      "last_t": 191.3
+    }
+  }
+}

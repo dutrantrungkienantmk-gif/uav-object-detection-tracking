@@ -1,0 +1,39 @@
+{
+  "created_at": "2026-12-28T13:50:14",
+  "mode": "bootstrap",
+  "train_unique_images": 292,
+  "train_balanced_entries": 394,
+  "val_images": 60,
+  "buffer_excluded_count": 9,
+  "oversampling_enabled": true,
+  "repeat_histogram": {
+    "2": 102,
+    "1": 190
+  },
+  "class_repeat_factors": {
+    "0": 1.0,
+    "1": 1.0,
+    "2": 1.0,
+    "3": 1.221,
+    "4": 1.0,
+    "5": 1.085
+  },
+  "train_boxes_per_class": {
+    "person": 6892,
+    "boat": 4762,
+    "motorbike": 4112,
+    "bicycle": 49,
+    "truck": 918,
+    "car": 113
+  },
+  "val_boxes_per_class": {
+    "person": 1770,
+    "boat": 971,
+    "motorbike": 1040,
+    "bicycle": 7,
+    "truck": 92,
+    "car": 42
+  },
+  "data_yaml": "D:\\object_dectection_tracking\\data\\processed\\visdrone_custom\\train_splits\\bootstrap_v1_data.yaml",
+  "note": "Internal bootstrap split for v1 model building & Active Learning only; do NOT report bootstrap val metrics as leakage-free final evaluation."
+}

@@ -1,0 +1,794 @@
+{
+  "frame_0298.jpg": [
+    {
+      "bbox_xyxy": [
+        4.96,
+        869.07,
+        51.79,
+        926.55
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_0309.jpg": [
+    {
+      "bbox_xyxy": [
+        18.41,
+        867.43,
+        67.71,
+        919.91
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_0320.jpg": [
+    {
+      "bbox_xyxy": [
+        34.31,
+        859.48,
+        82.02,
+        910.37
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_0331.jpg": [
+    {
+      "bbox_xyxy": [
+        52.12,
+        853.44,
+        104.6,
+        907.51
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_0342.jpg": [
+    {
+      "bbox_xyxy": [
+        69.0,
+        847.0,
+        120.0,
+        900.0
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_0353.jpg": [
+    {
+      "bbox_xyxy": [
+        82.0,
+        841.0,
+        132.0,
+        893.0
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_0364.jpg": [
+    {
+      "bbox_xyxy": [
+        94.0,
+        836.0,
+        143.0,
+        887.0
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5102.jpg": [
+    {
+      "bbox_xyxy": [
+        1011.52,
+        335.83,
+        1029.74,
+        353.22
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5113.jpg": [
+    {
+      "bbox_xyxy": [
+        1009.42,
+        336.37,
+        1027.4,
+        354.2
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5124.jpg": [
+    {
+      "bbox_xyxy": [
+        1007.32,
+        336.9,
+        1025.07,
+        355.18
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5135.jpg": [
+    {
+      "bbox_xyxy": [
+        1005.21,
+        337.44,
+        1022.73,
+        356.15
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5146.jpg": [
+    {
+      "bbox_xyxy": [
+        1003.11,
+        337.98,
+        1020.39,
+        357.13
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5157.jpg": [
+    {
+      "bbox_xyxy": [
+        1000.99,
+        339.56,
+        1018.43,
+        358.34
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5168.jpg": [
+    {
+      "bbox_xyxy": [
+        998.87,
+        341.13,
+        1016.46,
+        359.55
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5179.jpg": [
+    {
+      "bbox_xyxy": [
+        996.74,
+        342.71,
+        1014.5,
+        360.76
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5190.jpg": [
+    {
+      "bbox_xyxy": [
+        994.62,
+        344.29,
+        1012.54,
+        361.97
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5201.jpg": [
+    {
+      "bbox_xyxy": [
+        992.46,
+        345.67,
+        1010.58,
+        363.68
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5212.jpg": [
+    {
+      "bbox_xyxy": [
+        990.31,
+        347.05,
+        1008.62,
+        365.38
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5223.jpg": [
+    {
+      "bbox_xyxy": [
+        988.15,
+        348.43,
+        1006.66,
+        367.09
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5234.jpg": [
+    {
+      "bbox_xyxy": [
+        986.0,
+        349.82,
+        1004.69,
+        368.8
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5245.jpg": [
+    {
+      "bbox_xyxy": [
+        983.84,
+        351.2,
+        1002.73,
+        370.51
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5256.jpg": [
+    {
+      "bbox_xyxy": [
+        981.69,
+        352.58,
+        1000.77,
+        372.21
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5267.jpg": [
+    {
+      "bbox_xyxy": [
+        979.53,
+        353.96,
+        998.81,
+        373.92
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5278.jpg": [
+    {
+      "bbox_xyxy": [
+        977.09,
+        355.81,
+        996.65,
+        376.07
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5289.jpg": [
+    {
+      "bbox_xyxy": [
+        974.65,
+        357.66,
+        994.5,
+        378.22
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5300.jpg": [
+    {
+      "bbox_xyxy": [
+        972.21,
+        359.51,
+        992.34,
+        380.38
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5311.jpg": [
+    {
+      "bbox_xyxy": [
+        969.78,
+        361.37,
+        990.18,
+        382.53
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5322.jpg": [
+    {
+      "bbox_xyxy": [
+        967.34,
+        363.22,
+        988.03,
+        384.68
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5333.jpg": [
+    {
+      "bbox_xyxy": [
+        964.9,
+        365.07,
+        985.87,
+        386.83
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5344.jpg": [
+    {
+      "bbox_xyxy": [
+        963.76,
+        367.16,
+        984.84,
+        389.54
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5355.jpg": [
+    {
+      "bbox_xyxy": [
+        962.62,
+        369.24,
+        983.81,
+        392.25
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5366.jpg": [
+    {
+      "bbox_xyxy": [
+        961.48,
+        371.33,
+        982.78,
+        394.95
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5377.jpg": [
+    {
+      "bbox_xyxy": [
+        960.35,
+        373.41,
+        981.75,
+        397.66
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5388.jpg": [
+    {
+      "bbox_xyxy": [
+        959.21,
+        375.5,
+        980.73,
+        400.37
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5399.jpg": [
+    {
+      "bbox_xyxy": [
+        958.07,
+        377.59,
+        979.7,
+        403.07
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5410.jpg": [
+    {
+      "bbox_xyxy": [
+        956.93,
+        379.67,
+        978.67,
+        405.78
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5421.jpg": [
+    {
+      "bbox_xyxy": [
+        955.79,
+        381.76,
+        977.64,
+        408.49
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5432.jpg": [
+    {
+      "bbox_xyxy": [
+        949.09,
+        385.36,
+        971.76,
+        411.36
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5443.jpg": [
+    {
+      "bbox_xyxy": [
+        942.38,
+        388.95,
+        965.89,
+        414.23
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5454.jpg": [
+    {
+      "bbox_xyxy": [
+        927.44,
+        391.59,
+        950.6,
+        417.66
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5465.jpg": [
+    {
+      "bbox_xyxy": [
+        912.51,
+        394.24,
+        935.3,
+        421.09
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5476.jpg": [
+    {
+      "bbox_xyxy": [
+        897.57,
+        396.88,
+        920.01,
+        424.52
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5487.jpg": [
+    {
+      "bbox_xyxy": [
+        883.12,
+        400.08,
+        908.51,
+        428.59
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5498.jpg": [
+    {
+      "bbox_xyxy": [
+        872.51,
+        397.73,
+        898.43,
+        432.04
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5509.jpg": [
+    {
+      "bbox_xyxy": [
+        861.91,
+        395.37,
+        888.35,
+        435.49
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5520.jpg": [
+    {
+      "bbox_xyxy": [
+        853.01,
+        408.53,
+        880.18,
+        439.87
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5531.jpg": [
+    {
+      "bbox_xyxy": [
+        844.27,
+        414.2,
+        872.68,
+        443.8
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5542.jpg": [
+    {
+      "bbox_xyxy": [
+        835.19,
+        418.46,
+        864.54,
+        448.72
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5553.jpg": [
+    {
+      "bbox_xyxy": [
+        826.11,
+        422.72,
+        856.41,
+        453.64
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5564.jpg": [
+    {
+      "bbox_xyxy": [
+        817.03,
+        426.99,
+        848.27,
+        458.56
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5575.jpg": [
+    {
+      "bbox_xyxy": [
+        807.95,
+        431.25,
+        840.14,
+        463.47
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5586.jpg": [
+    {
+      "bbox_xyxy": [
+        798.87,
+        435.51,
+        832.0,
+        468.39
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5597.jpg": [
+    {
+      "bbox_xyxy": [
+        789.79,
+        439.77,
+        823.87,
+        473.31
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5608.jpg": [
+    {
+      "bbox_xyxy": [
+        780.96,
+        446.02,
+        815.93,
+        480.45
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5619.jpg": [
+    {
+      "bbox_xyxy": [
+        772.12,
+        452.26,
+        808.0,
+        487.58
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5630.jpg": [
+    {
+      "bbox_xyxy": [
+        763.29,
+        458.51,
+        800.06,
+        494.72
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5641.jpg": [
+    {
+      "bbox_xyxy": [
+        754.45,
+        464.76,
+        792.12,
+        501.86
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5652.jpg": [
+    {
+      "bbox_xyxy": [
+        745.62,
+        471.01,
+        784.19,
+        508.99
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5663.jpg": [
+    {
+      "bbox_xyxy": [
+        736.79,
+        477.25,
+        776.25,
+        516.13
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5674.jpg": [
+    {
+      "bbox_xyxy": [
+        727.95,
+        483.5,
+        768.32,
+        523.26
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5685.jpg": [
+    {
+      "bbox_xyxy": [
+        719.12,
+        489.75,
+        760.38,
+        530.4
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5696.jpg": [
+    {
+      "bbox_xyxy": [
+        709.28,
+        498.0,
+        751.67,
+        540.72
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5707.jpg": [
+    {
+      "bbox_xyxy": [
+        699.44,
+        506.25,
+        742.95,
+        551.03
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5718.jpg": [
+    {
+      "bbox_xyxy": [
+        689.61,
+        514.51,
+        734.24,
+        561.35
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5729.jpg": [
+    {
+      "bbox_xyxy": [
+        679.77,
+        522.76,
+        725.53,
+        571.67
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ],
+  "frame_5740.jpg": [
+    {
+      "bbox_xyxy": [
+        666.92,
+        535.44,
+        716.55,
+        584.88
+      ],
+      "label": "ignore",
+      "source": "manual"
+    }
+  ]
+}

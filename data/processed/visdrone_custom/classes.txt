@@ -1,0 +1,6 @@
+person
+boat
+motorbike
+bicycle
+truck
+car

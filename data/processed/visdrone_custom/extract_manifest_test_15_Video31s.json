@@ -1,0 +1,51 @@
+{
+  "source_video": "data\\raw\\custom_videos\\test\\15_Video31s.mp4",
+  "target_split": "test",
+  "file_prefix": "15_Video31s",
+  "resolution": "3840x2160",
+  "video_fps": 30.0,
+  "total_video_frames": 935,
+  "duration_s": 31.17,
+  "stride": 24,
+  "effective_sampling_fps": 1.25,
+  "jpeg_quality": 95,
+  "classes": [
+    "person",
+    "boat",
+    "motorbike",
+    "bicycle",
+    "truck",
+    "car"
+  ],
+  "buffer_frames_excluded": 0,
+  "total_exported_frames": 39,
+  "splits": {
+    "train": {
+      "raw_frames_in_segment": 0,
+      "exported_frames": 0,
+      "share_pct": 0.0,
+      "first_frame": null,
+      "last_frame": null,
+      "first_t": null,
+      "last_t": null
+    },
+    "val": {
+      "raw_frames_in_segment": 0,
+      "exported_frames": 0,
+      "share_pct": 0.0,
+      "first_frame": null,
+      "last_frame": null,
+      "first_t": null,
+      "last_t": null
+    },
+    "test": {
+      "raw_frames_in_segment": 935,
+      "exported_frames": 39,
+      "share_pct": 100.0,
+      "first_frame": 1,
+      "last_frame": 913,
+      "first_t": 0.0,
+      "last_t": 30.4
+    }
+  }
+}

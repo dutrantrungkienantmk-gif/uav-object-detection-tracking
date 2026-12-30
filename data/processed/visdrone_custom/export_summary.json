@@ -1,0 +1,317 @@
+{
+  "exported_at": "2026-12-28T22:25:29",
+  "dataset_config": "configs\\visdrone_custom.yaml",
+  "classes": {
+    "0": "person",
+    "1": "boat",
+    "2": "motorbike",
+    "3": "bicycle",
+    "4": "truck",
+    "5": "car"
+  },
+  "backup_dir": "data\\processed\\visdrone_custom\\cvat_backups\\snapshot_20261228_222524",
+  "exported_splits": [
+    "train",
+    "val",
+    "test"
+  ],
+  "unexported_cvat_tasks": {},
+  "splits": {
+    "train": {
+      "task_id": 5,
+      "total_frames": 361,
+      "exported_label_files": 361,
+      "missing_images": [],
+      "zero_box_frames_count": 0,
+      "zero_box_frames": [],
+      "total_boxes_6cls": 21143,
+      "avg_boxes_per_frame": 58.57,
+      "total_ignore_boxes": 7,
+      "mot_gt_rows": 21143,
+      "clamped_boxes": 0,
+      "dropped_tiny_boxes": 0,
+      "unknown_label_boxes": 0,
+      "duplicate_high_iou_pairs_count": 0,
+      "duplicate_high_iou_samples": [],
+      "scale_distribution": {
+        "small_lt32": {
+          "count": 12107,
+          "share_pct": 57.26
+        },
+        "medium_32_96": {
+          "count": 7986,
+          "share_pct": 37.77
+        },
+        "large_ge96": {
+          "count": 1050,
+          "share_pct": 4.97
+        }
+      },
+      "box_sources": {
+        "auto": 10944,
+        "manual": 3875,
+        "semi-auto": 6324
+      },
+      "per_class": {
+        "person": {
+          "class_id": 0,
+          "count": 8795,
+          "share_pct": 41.6
+        },
+        "boat": {
+          "class_id": 1,
+          "count": 5831,
+          "share_pct": 27.58
+        },
+        "motorbike": {
+          "class_id": 2,
+          "count": 5234,
+          "share_pct": 24.76
+        },
+        "bicycle": {
+          "class_id": 3,
+          "count": 56,
+          "share_pct": 0.26
+        },
+        "truck": {
+          "class_id": 4,
+          "count": 1055,
+          "share_pct": 4.99
+        },
+        "car": {
+          "class_id": 5,
+          "count": 172,
+          "share_pct": 0.81
+        }
+      },
+      "per_job": [
+        {
+          "job_id": 21,
+          "start_frame": 0,
+          "stop_frame": 99,
+          "frames": 100,
+          "exported_boxes": 2938,
+          "ignore_boxes": 7,
+          "box_sources": {
+            "auto": 592,
+            "manual": 2301,
+            "semi-auto": 45
+          }
+        },
+        {
+          "job_id": 22,
+          "start_frame": 100,
+          "stop_frame": 199,
+          "frames": 100,
+          "exported_boxes": 5308,
+          "ignore_boxes": 0,
+          "box_sources": {
+            "manual": 1134,
+            "auto": 2004,
+            "semi-auto": 2170
+          }
+        },
+        {
+          "job_id": 23,
+          "start_frame": 200,
+          "stop_frame": 299,
+          "frames": 100,
+          "exported_boxes": 8142,
+          "ignore_boxes": 0,
+          "box_sources": {
+            "auto": 5640,
+            "semi-auto": 2294,
+            "manual": 208
+          }
+        },
+        {
+          "job_id": 24,
+          "start_frame": 300,
+          "stop_frame": 360,
+          "frames": 61,
+          "exported_boxes": 4755,
+          "ignore_boxes": 0,
+          "box_sources": {
+            "auto": 2708,
+            "semi-auto": 1815,
+            "manual": 232
+          }
+        }
+      ],
+      "qa_preview_files": [
+        "data\\processed\\visdrone_custom\\qa_previews\\train_f000_frame_0001_qa.jpg",
+        "data\\processed\\visdrone_custom\\qa_previews\\train_f360_frame_3961_qa.jpg"
+      ]
+    },
+    "val": {
+      "task_id": 6,
+      "total_frames": 47,
+      "exported_label_files": 47,
+      "missing_images": [],
+      "zero_box_frames_count": 0,
+      "zero_box_frames": [],
+      "total_boxes_6cls": 4648,
+      "avg_boxes_per_frame": 98.89,
+      "total_ignore_boxes": 0,
+      "mot_gt_rows": 4648,
+      "clamped_boxes": 0,
+      "dropped_tiny_boxes": 0,
+      "unknown_label_boxes": 0,
+      "duplicate_high_iou_pairs_count": 0,
+      "duplicate_high_iou_samples": [],
+      "scale_distribution": {
+        "small_lt32": {
+          "count": 2316,
+          "share_pct": 49.83
+        },
+        "medium_32_96": {
+          "count": 2157,
+          "share_pct": 46.41
+        },
+        "large_ge96": {
+          "count": 175,
+          "share_pct": 3.77
+        }
+      },
+      "box_sources": {
+        "auto": 4616,
+        "manual": 32
+      },
+      "per_class": {
+        "person": {
+          "class_id": 0,
+          "count": 2925,
+          "share_pct": 62.93
+        },
+        "boat": {
+          "class_id": 1,
+          "count": 445,
+          "share_pct": 9.57
+        },
+        "motorbike": {
+          "class_id": 2,
+          "count": 1271,
+          "share_pct": 27.35
+        },
+        "bicycle": {
+          "class_id": 3,
+          "count": 0,
+          "share_pct": 0.0
+        },
+        "truck": {
+          "class_id": 4,
+          "count": 7,
+          "share_pct": 0.15
+        },
+        "car": {
+          "class_id": 5,
+          "count": 0,
+          "share_pct": 0.0
+        }
+      },
+      "per_job": [
+        {
+          "job_id": 25,
+          "start_frame": 0,
+          "stop_frame": 46,
+          "frames": 47,
+          "exported_boxes": 4648,
+          "ignore_boxes": 0,
+          "box_sources": {
+            "auto": 4616,
+            "manual": 32
+          }
+        }
+      ],
+      "qa_preview_files": [
+        "data\\processed\\visdrone_custom\\qa_previews\\val_f000_frame_4051_qa.jpg",
+        "data\\processed\\visdrone_custom\\qa_previews\\val_f046_frame_4557_qa.jpg"
+      ]
+    },
+    "test": {
+      "task_id": 7,
+      "total_frames": 100,
+      "exported_label_files": 100,
+      "missing_images": [],
+      "zero_box_frames_count": 0,
+      "zero_box_frames": [],
+      "total_boxes_6cls": 7563,
+      "avg_boxes_per_frame": 75.63,
+      "total_ignore_boxes": 59,
+      "mot_gt_rows": 7563,
+      "clamped_boxes": 0,
+      "dropped_tiny_boxes": 0,
+      "unknown_label_boxes": 0,
+      "duplicate_high_iou_pairs_count": 0,
+      "duplicate_high_iou_samples": [],
+      "scale_distribution": {
+        "small_lt32": {
+          "count": 3470,
+          "share_pct": 45.88
+        },
+        "medium_32_96": {
+          "count": 3581,
+          "share_pct": 47.35
+        },
+        "large_ge96": {
+          "count": 512,
+          "share_pct": 6.77
+        }
+      },
+      "box_sources": {
+        "auto": 7039,
+        "manual": 524
+      },
+      "per_class": {
+        "person": {
+          "class_id": 0,
+          "count": 3322,
+          "share_pct": 43.92
+        },
+        "boat": {
+          "class_id": 1,
+          "count": 853,
+          "share_pct": 11.28
+        },
+        "motorbike": {
+          "class_id": 2,
+          "count": 3242,
+          "share_pct": 42.87
+        },
+        "bicycle": {
+          "class_id": 3,
+          "count": 2,
+          "share_pct": 0.03
+        },
+        "truck": {
+          "class_id": 4,
+          "count": 117,
+          "share_pct": 1.55
+        },
+        "car": {
+          "class_id": 5,
+          "count": 27,
+          "share_pct": 0.36
+        }
+      },
+      "per_job": [
+        {
+          "job_id": 26,
+          "start_frame": 0,
+          "stop_frame": 99,
+          "frames": 100,
+          "exported_boxes": 7563,
+          "ignore_boxes": 59,
+          "box_sources": {
+            "auto": 7039,
+            "manual": 524
+          }
+        }
+      ],
+      "qa_preview_files": [
+        "data\\processed\\visdrone_custom\\qa_previews\\test_f000_frame_4651_qa.jpg",
+        "data\\processed\\visdrone_custom\\qa_previews\\test_f099_frame_5740_qa.jpg"
+      ]
+    }
+  }
+}

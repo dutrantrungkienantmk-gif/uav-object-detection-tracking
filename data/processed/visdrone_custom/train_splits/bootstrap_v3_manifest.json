@@ -1,0 +1,63 @@
+{
+  "created_at": "2026-12-28T22:27:25",
+  "mode": "bootstrap",
+  "per_split_summary": {
+    "train": {
+      "total": 361,
+      "train": 292,
+      "val": 60,
+      "buffer": 9
+    },
+    "val": {
+      "total": 47,
+      "train": 47,
+      "val": 0,
+      "buffer": 0
+    },
+    "test": {
+      "total": 100,
+      "train": 79,
+      "val": 15,
+      "buffer": 6
+    }
+  },
+  "train_unique_images": 418,
+  "train_balanced_entries": 547,
+  "val_images": 75,
+  "extra_val_lists": {
+    "train": "D:\\object_dectection_tracking\\data\\processed\\visdrone_custom\\train_splits\\bootstrap_v3_val_train.txt",
+    "test": "D:\\object_dectection_tracking\\data\\processed\\visdrone_custom\\train_splits\\bootstrap_v3_val_test.txt"
+  },
+  "buffer_excluded_count": 15,
+  "oversampling_enabled": true,
+  "repeat_histogram": {
+    "2": 129,
+    "1": 289
+  },
+  "class_repeat_factors": {
+    "0": 1.0,
+    "1": 1.0,
+    "2": 1.0,
+    "3": 2.0,
+    "4": 1.0,
+    "5": 2.0
+  },
+  "train_boxes_per_class": {
+    "person": 12921,
+    "boat": 5802,
+    "motorbike": 8156,
+    "bicycle": 49,
+    "truck": 1021,
+    "car": 140
+  },
+  "val_boxes_per_class": {
+    "person": 1920,
+    "boat": 1163,
+    "motorbike": 1366,
+    "bicycle": 9,
+    "truck": 107,
+    "car": 42
+  },
+  "data_yaml": "D:\\object_dectection_tracking\\data\\processed\\visdrone_custom\\train_splits\\bootstrap_v3_data.yaml",
+  "note": "Internal bootstrap split for v1 model building & Active Learning only; do NOT report bootstrap val metrics as leakage-free final evaluation."
+}

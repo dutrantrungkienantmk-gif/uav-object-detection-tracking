@@ -1,0 +1,44 @@
+[
+  {
+    "name": "person",
+    "color": "#22c55e",
+    "type": "rectangle",
+    "attributes": []
+  },
+  {
+    "name": "boat",
+    "color": "#06b6d4",
+    "type": "rectangle",
+    "attributes": []
+  },
+  {
+    "name": "motorbike",
+    "color": "#e879f9",
+    "type": "rectangle",
+    "attributes": []
+  },
+  {
+    "name": "bicycle",
+    "color": "#38bdf8",
+    "type": "rectangle",
+    "attributes": []
+  },
+  {
+    "name": "truck",
+    "color": "#f97316",
+    "type": "rectangle",
+    "attributes": []
+  },
+  {
+    "name": "car",
+    "color": "#ef4444",
+    "type": "rectangle",
+    "attributes": []
+  },
+  {
+    "name": "ignore",
+    "color": "#94a3b8",
+    "type": "rectangle",
+    "attributes": []
+  }
+]
