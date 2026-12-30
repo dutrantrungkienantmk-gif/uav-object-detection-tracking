@@ -1,6 +1,6 @@
 # Kết quả đánh giá `v3_al508` — 75 khung hình (`bootstrap_v3_val`)
 
-- **Model:** `yolo11m_visdrone_custom_v3_al508_img1280/weights/best.pt`
+- **Model:** `outputs/train/v3_al508/weights/best.pt`
 - **Nguồn:** `bootstrap_v3_val.txt` (`75` ảnh `1920×1080`, trung bình `61.43` vật thể/ảnh)
 - **Thiết lập:** `imgsz=1280` · `conf=0.35` (`mAP` đo tại `0.001`) · `IoU=0.50` · `NMS=0.45` · `max_det=500`
 - **Tốc độ:** `28.9 ms/ảnh` (`34.6 FPS`)

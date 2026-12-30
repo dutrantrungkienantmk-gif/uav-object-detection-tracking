@@ -4,7 +4,7 @@ Dự án phát hiện và bám vết đa đối tượng trên video quay từ U
 
 > **Tiến độ hiện tại (`feature/week_3`):**
 > - **Tuần 1–2 (đã merge vào `main`):** khảo sát 18 bài báo, chạy baseline `yolo11m_visdrone`, gán nhãn sạch `508` khung hình `visdrone_custom.mp4` (`33,354` box 6 lớp, `66` vùng `ignore`, `0` trùng lặp).
-> - **Tuần 3 (đang làm):** đã chấm 2 baseline 6 lớp, fine-tune 3 vòng (`v1 → v2_tuned → v3_al508`), chạy thử suy luận trên video độc lập `Video1.mp4`, chia lại **19 video** theo địa điểm (`69.9% / 10.0% / 20.1%`), trích `81` ảnh `val/` + `151` ảnh `test/` và kiểm định xong 4 Job `val/` trên CVAT (`8,205` box + `52` `ignore`).
+> - **Tuần 3 (đang làm):** đã chấm 2 baseline 6 lớp, fine-tune 3 vòng (`v1 → v2_tuned → v3_al508`), chạy thử suy luận trên video độc lập `16_Video34s.mp4`, chia lại **19 video** theo địa điểm (`69.9% / 10.0% / 20.1%`), trích `81` ảnh `val/` + `151` ảnh `test/` và kiểm định xong 4 Job `val/` trên CVAT (`8,205` box + `52` `ignore`).
 > - **Việc còn lại của Tuần 3:** chốt & xuất nhãn `val/`, gán nhãn `test/` độc lập và chạy đánh giá Tracking (`BoT-SORT` / `ByteTrack`).
 
 ---
@@ -56,8 +56,7 @@ object_dectection_tracking/
 │   ├── README.md                       # Danh mục các lượt chạy & lệnh test video
 │   ├── eval/                           # Kết quả định lượng (JSON, CSV, summary.md, ảnh GT vs Pred)
 │   ├── train/                          # Log, biểu đồ & trọng số best.pt (v1, v2_tuned, v3_al508)
-│   ├── test/                           # v1_demo/, v2_demo/, v3_demo/ (summary.json + ảnh mẫu; video .zip trên Releases)
-│   ├── test_Video1/                    # Kết quả chạy thử Video1.mp4 (video demo .zip trên Releases v0.3-videos)
+│   ├── test/                           # v1_demo/, v2_demo/, v3_demo/, 16_Video34s/ (summary.json + ảnh mẫu; video .zip trên Releases)
 │   ├── gt_preview/                     # Ảnh kiểm tra hộp bao GT mẫu (Tuần 2)
 │   └── yolo11m_visdrone_det_img1280_visdrone_custom/  # Baseline Tuần 1
 ├── src/uav_vod/                        # Thư viện xử lý dữ liệu & tính chỉ số
@@ -91,7 +90,7 @@ Script [tools/run_video_inference.py](tools/run_video_inference.py) chỉ chạy
 2. Chạy với trọng số `v3_al508` (`imgsz=1280`, `conf=0.35`, GPU FP16):
 
 ```powershell
-python tools/run_video_inference.py --video "C:\Users\DuKien\Downloads\Video\Video1.mp4" --weights "outputs/train/v3_al508/weights/best.pt" --run-label "v3_test" --output-dir "outputs/test_Video1" --imgsz 1280 --conf 0.35 --half --save-video --video-name "Video1_v3_demo.mp4" --sample-interval-sec 10
+python tools/run_video_inference.py --video "data/raw/custom_videos/test/16_Video34s.mp4" --weights "outputs/train/v3_al508/weights/best.pt" --run-label "v3_test" --output-dir "outputs/test/16_Video34s" --imgsz 1280 --conf 0.35 --half --save-video --video-name "16_Video34s_v3_demo.mp4" --sample-interval-sec 10
 ```
 
 Tùy chọn hay dùng:

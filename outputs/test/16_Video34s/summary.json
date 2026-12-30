@@ -1,12 +1,12 @@
 {
-  "run_tag": "v3_test_det_img1280_Video1",
-  "video": "C:\\Users\\DuKien\\Downloads\\Video\\Video1.mp4",
+  "run_tag": "v3_test_det_img1280_16_Video34s",
+  "video": "data/raw/custom_videos/test/16_Video34s.mp4",
   "resolution": "1920x1080",
   "video_fps": 30.0,
   "frames_processed": 1020,
   "duration_s": 34.0,
   "model_key": "v3_test",
-  "weights": "outputs\\train\\yolo11m_visdrone_custom_v3_al508_img1280\\weights\\best.pt",
+  "weights": "outputs/train/v3_al508/weights/best.pt",
   "dataset_trained": "visdrone_custom",
   "params_m": 20.06,
   "imgsz": 1280,
@@ -114,15 +114,15 @@
   "fps_e2e": 13.9,
   "wall_time_s": 73.5,
   "artifacts": {
-    "demo_video": "outputs\\v3_test_det_img1280_Video1\\Video1_v3_demo.mp4",
-    "per_frame_csv": "outputs\\v3_test_det_img1280_Video1\\per_frame.csv",
-    "samples_dir": "outputs\\v3_test_det_img1280_Video1\\samples",
+    "demo_video": "outputs/test/16_Video34s/16_Video34s_v3_demo.mp4",
+    "per_frame_csv": "outputs/test/16_Video34s/per_frame.csv",
+    "samples_dir": "outputs/test/16_Video34s/samples",
     "sample_images": [
-      "outputs\\v3_test_det_img1280_Video1\\samples\\sample_f0001_t000s_n0.jpg",
-      "outputs\\v3_test_det_img1280_Video1\\samples\\sample_f0301_t010s_n8.jpg",
-      "outputs\\v3_test_det_img1280_Video1\\samples\\sample_f0601_t020s_n10.jpg",
-      "outputs\\v3_test_det_img1280_Video1\\samples\\sample_f0901_t030s_n13.jpg",
-      "outputs\\v3_test_det_img1280_Video1\\samples\\peak_f0670_t022s_n21.jpg"
+      "outputs/test/16_Video34s/samples/sample_f0001_t000s_n0.jpg",
+      "outputs/test/16_Video34s/samples/sample_f0301_t010s_n8.jpg",
+      "outputs/test/16_Video34s/samples/sample_f0601_t020s_n10.jpg",
+      "outputs/test/16_Video34s/samples/sample_f0901_t030s_n13.jpg",
+      "outputs/test/16_Video34s/samples/peak_f0670_t022s_n21.jpg"
     ]
   }
 }

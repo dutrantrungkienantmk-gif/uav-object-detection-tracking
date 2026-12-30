@@ -14,7 +14,7 @@
 2. **Chấm 2 Baseline pretrained** (`yolo11m_visdrone.pt`, `yolo11s_coco.pt`) trên cùng `60` ảnh chuẩn `bootstrap_v1_val.txt` (`3,922` GT).
 3. **Fine-tune 3 vòng nối tiếp (`v1 → v2_tuned → v3_al508`)**, xuất video demo từng vòng và bảng đối chiếu `GT vs Dự đoán` trên `75` ảnh ([outputs/eval/v3_gt_vs_pred_val75/summary.md](../../outputs/eval/v3_gt_vs_pred_val75/summary.md)).
 4. **Kiểm kê nguồn mô hình gốc & đo biến đổi trọng số từng nhóm tầng** tại [weights/README.md](../../weights/README.md).
-5. **Chạy thử suy luận trên video ngoài tập train (`Video1.mp4`, `34s`)** để kiểm tra khả năng nhận diện trên bối cảnh mới.
+5. **Chạy thử suy luận trên video ngoài tập train (`16_Video34s.mp4`, `34s`)** để kiểm tra khả năng nhận diện trên bối cảnh mới.
 6. **Chuẩn hóa chia tập mức video (19 video, `69.9% / 10.0% / 20.1%`)** để chống rò rỉ dữ liệu, trích `81` ảnh `val/` + `151` ảnh `test/`, và kiểm định xong 4 Job `val/` trên CVAT (`8,205` box + `52` `ignore`).
 
 ### Việc còn lại để chốt Tuần 3
@@ -68,12 +68,12 @@ Sau khi mở rộng dữ liệu lên đủ `508` ảnh (`418` ảnh train), hạ
 
 ---
 
-## 4. Chạy thử suy luận trên video ngoài tập train (`Video1.mp4`)
+## 4. Chạy thử suy luận trên video ngoài tập train (`16_Video34s.mp4`)
 
-Chạy thuần suy luận `v3_al508` (`conf = 0.35`, `imgsz = 1280`) trên video `Video1.mp4` (`1920×1080`, `30 FPS`, `1,020` frame = `34s`, là video `16_Video34s.mp4` thuộc tập `test/`):
+Chạy thuần suy luận `v3_al508` (`conf = 0.35`, `imgsz = 1280`) trên video `data/raw/custom_videos/test/16_Video34s.mp4` (`1920×1080`, `30 FPS`, `1,020` frame = `34s`):
 
-- **Kết quả ([outputs/test_Video1/summary.json](../../outputs/test_Video1/summary.json)):** `9,201` box (`9.02` box/frame, cao nhất `21` ở `f670`): `boat 8,146`, `car 679`, `motorbike 282`, `person 67`, `truck 21`, `bicycle 6`; tốc độ `17.4 FPS_det` (`13.9 FPS_e2e`).
-- **Kiểm tra trực quan ([samples/](../../outputs/test_Video1/samples/)):** không bị báo giả trên mái tôn nhà dân ven sông, bắt tốt tàu cá dọc sông và xe trên đường ven sông; một số thuyền nhỏ không mui sát bờ còn sót ở ngưỡng `0.35` (sẽ đo cụ thể sau khi có GT tập `test/`).
+- **Kết quả ([outputs/test/16_Video34s/summary.json](../../outputs/test/16_Video34s/summary.json)):** `9,201` box (`9.02` box/frame, cao nhất `21` ở `f670`): `boat 8,146`, `car 679`, `motorbike 282`, `person 67`, `truck 21`, `bicycle 6`; tốc độ `17.4 FPS_det` (`13.9 FPS_e2e`).
+- **Kiểm tra trực quan ([samples/](../../outputs/test/16_Video34s/samples/)):** không bị báo giả trên mái tôn nhà dân ven sông, bắt tốt tàu cá dọc sông và xe trên đường ven sông; một số thuyền nhỏ không mui sát bờ còn sót ở ngưỡng `0.35` (sẽ đo cụ thể sau khi có GT tập `test/`).
 
 ---
 

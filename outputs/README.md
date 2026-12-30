@@ -13,8 +13,8 @@ Chứa log huấn luyện, kết quả đánh giá định lượng (`summary.js
   - `outputs/test/v1_demo/`: Vòng 1 ([demo_train_v1.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v1.zip), `364,558` box, `boat: 75,166`, `39.1 FPS_det`).
   - `outputs/test/v2_demo/`: Vòng 2 ([demo_train_v2.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v2.zip), `330,624` box, `boat: 75,618`, `35.1 FPS_det`).
   - `outputs/test/v3_demo/`: Vòng 3 ([demo_train_v3.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_train_v3.zip), `412,250` box, `boat: 81,916`, `41.8 FPS_det`).
-- **`outputs/test_Video1/`** *(chạy thử trên video độc lập `Video1.mp4`, không train trên video này)*:
-  - `Video1_v3_demo.mp4` ([demo_test_Video1_v3.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_test_Video1_v3.zip), `v3_al508`, `conf=0.35`, `1,020` frame = `34s`, `9,201` box: `boat 8,146`, `car 679`, `0` báo giả mái nhà, `17.4 FPS_det`).
+- **`outputs/test/16_Video34s/`** *(chạy thử trên video độc lập `data/raw/custom_videos/test/16_Video34s.mp4`, không train trên video này)*:
+  - `16_Video34s_v3_demo.mp4` ([demo_test_16_Video34s_v3.zip](https://github.com/dutrantrungkienantmk-gif/uav-object-detection-tracking/releases/download/v0.3-videos/demo_test_16_Video34s_v3.zip), `v3_al508`, `conf=0.35`, `1,020` frame = `34s`, `9,201` box: `boat 8,146`, `car 679`, `0` báo giả mái nhà, `17.4 FPS_det`).
 - **`outputs/eval/`** *(chấm điểm định lượng 6 lớp)*:
   - `eval/baseline_visdrone/summary.json` (`mAP@50 = 0.3922`, `F1 = 0.4130`, `boat = 0.0000`).
   - `eval/baseline_coco/summary.json` (`mAP@50 = 0.2659`, `F1 = 0.2801`, `boat = 0.4030`, `SmallRec = 6.38%`).
@@ -30,7 +30,7 @@ Chứa log huấn luyện, kết quả đánh giá định lượng (`summary.js
 ## Lệnh chạy thử trên một video mới
 
 ```powershell
-cd d:\object_dectection_tracking; python tools/run_video_inference.py --video "<duong_dan_video.mp4>" --weights "outputs/train/v3_al508/weights/best.pt" --run-label "v3_test" --output-dir "outputs/test_<ten_video>" --imgsz 1280 --conf 0.35 --half --save-video --video-name "<ten_video>_v3_demo.mp4" --sample-interval-sec 10
+cd d:\object_dectection_tracking; python tools/run_video_inference.py --video "<duong_dan_video.mp4>" --weights "outputs/train/v3_al508/weights/best.pt" --run-label "v3_test" --output-dir "outputs/test/<ten_video>" --imgsz 1280 --conf 0.35 --half --save-video --video-name "<ten_video>_v3_demo.mp4" --sample-interval-sec 10
 ```
 
 *(Thêm `--max-frames 300` để test nhanh 10 giây đầu, hoặc `--tracker botsort.yaml` để bật giữ `#ID`.)*
