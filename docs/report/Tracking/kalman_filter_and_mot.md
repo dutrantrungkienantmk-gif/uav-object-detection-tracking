@@ -103,6 +103,6 @@ $$\hat{\mathbf{x}}'_{k|k-1} = \tilde{M}_{k-1}^k \hat{\mathbf{x}}_{k|k-1} + \tild
 
 ## 6. Kế hoạch áp dụng trong dự án
 
-1. Gắn trọng số fine-tune mới nhất (`outputs/train/v3_al508/weights/best.pt`, `conf = 0.35`) vào **ByteTrack** (`bytetrack.yaml`) và **BoT-SORT có CMC** (`botsort.yaml`, `gmc_method: sparseOptFlow`, `track_buffer: 30`).
+1. Gắn trọng số fine-tune mới nhất (`weights/finetuned/v3_al508/weights/best.pt`, `conf = 0.35`) vào **ByteTrack** (`bytetrack.yaml`) và **BoT-SORT có CMC** (`botsort.yaml`, `gmc_method: sparseOptFlow`, `track_buffer: 30`).
 2. So sánh `HOTA`, `IDF1`, `MOTA`, `IDSW`, `FPS_e2e` trên file `gt/gt.txt` xuất từ CVAT (và trên tập `val/`/`test/` độc lập sau khi xuất nhãn).
 3. Thử nghiệm bật/tắt `with_reid` trên BoT-SORT để xem trên ảnh UAV nhiều vật `< 32×32 px`, bật Re-ID có lợi cho `IDF1/IDSW` hay chỉ làm giảm `FPS_e2e`.

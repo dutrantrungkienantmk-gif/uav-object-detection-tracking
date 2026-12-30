@@ -21,7 +21,7 @@ data/annotations/cvat_backups/
 data/processed/visdrone_custom/cvat_backups/
 data/raw/**/sequences/
 
-outputs/train/**/weights/last.pt
+weights/finetuned/**/weights/last.pt
 
 data/raw/custom_videos/train/08_Video18s.mp4
 data/raw/custom_videos/train/09_Video19s.mp4

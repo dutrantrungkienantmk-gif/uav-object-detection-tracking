@@ -127,7 +127,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--epochs", type=int, default=None, help="Override epoch count")
     parser.add_argument("--batch", type=int, default=None, help="Override batch size")
     parser.add_argument("--workers", type=int, default=None, help="Override dataloader workers")
-    parser.add_argument("--name", type=str, default=None, help="Override run folder name under outputs/train/")
+    parser.add_argument("--name", type=str, default=None, help="Override run folder name under weights/finetuned/")
     parser.add_argument("--split-tag", type=str, default=None, help="Optional split file prefix under train_splits/")
     parser.add_argument("--no-oversample", action="store_true", help="Disable rare-class oversampling")
     parser.add_argument("--render-demo-video", type=Path, default=None, help="Optional video path to auto-render stage demo mp4 using best.pt after training")

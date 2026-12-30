@@ -6,7 +6,7 @@
   "frames_processed": 5746,
   "duration_s": 191.53,
   "model_key": "yolo11m_v2_tuned",
-  "weights": "outputs/train/v2_tuned/weights/best.pt",
+  "weights": "weights/finetuned/v2_tuned/weights/best.pt",
   "dataset_trained": "visdrone_custom",
   "params_m": 20.06,
   "imgsz": 1280,

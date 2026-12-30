@@ -6,7 +6,7 @@
   "frames_processed": 5746,
   "duration_s": 191.53,
   "model_key": "v1",
-  "weights": "outputs/train/v1/weights/best.pt",
+  "weights": "weights/finetuned/v1/weights/best.pt",
   "dataset_trained": "visdrone_custom",
   "params_m": 20.06,
   "imgsz": 1280,

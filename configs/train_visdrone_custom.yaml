@@ -51,7 +51,7 @@ train:
   hsv_s: 0.5
   hsv_v: 0.4
 
-  project: outputs/train
+  project: weights/finetuned
   name: v1
   exist_ok: false
   save: true

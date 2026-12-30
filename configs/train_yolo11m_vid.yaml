@@ -46,7 +46,7 @@ train:
   hsv_s: 0.5
   hsv_v: 0.4
 
-  project: outputs/train
+  project: weights/finetuned
   name: yolo11m_visdrone_vid_img1280
   exist_ok: false
   save: true

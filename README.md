@@ -56,7 +56,7 @@ object_dectection_tracking/
 │   ├── README.md                       # Danh mục các lượt chạy & lệnh test video
 │   ├── eval/                           # Kết quả định lượng (JSON, CSV, summary.md, ảnh GT vs Pred)
 │   ├── demo/                           # baseline_demo/ (mô hình gốc Tuần 1, chưa fine-tune)
-│   ├── train/                          # v1/, v2_tuned/, v3_al508/ (best.pt) + v1_demo/, v2_demo/, v3_demo/
+│   ├── train/                          # Video kết quả trên train/visdrone_custom.mp4 (v1_demo/, v2_demo/, v3_demo/)
 │   ├── val/                            # Chờ kết quả chạy trên 4 video val/ độc lập
 │   ├── test/                           # 16_Video34s/ (từ test/16_Video34s.mp4; video .zip trên Releases)
 │   └── gt_preview/                     # Ảnh kiểm tra hộp bao GT mẫu (Tuần 2)
@@ -65,7 +65,8 @@ object_dectection_tracking/
 ├── tests/                              # Unit tests (pytest)
 └── weights/
     ├── README.md                       # Nguồn gốc trọng số gốc & thay đổi khi fine-tune
-    └── pretrained/                     # yolo11m_visdrone.pt, yolo11s_coco.pt, yolo11n_visdrone.pt
+    ├── pretrained/                     # yolo11m_visdrone.pt, yolo11s_coco.pt, yolo11n_visdrone.pt
+    └── finetuned/                      # 3 vòng tự train (v1/, v2_tuned/, v3_al508/: best.pt, args.yaml, log)
 ```
 
 ---
@@ -91,7 +92,7 @@ Script [tools/run_video_inference.py](tools/run_video_inference.py) chỉ chạy
 2. Chạy với trọng số `v3_al508` (`imgsz=1280`, `conf=0.35`, GPU FP16):
 
 ```powershell
-python tools/run_video_inference.py --video "data/raw/custom_videos/test/16_Video34s.mp4" --weights "outputs/train/v3_al508/weights/best.pt" --run-label "v3_test" --output-dir "outputs/test/16_Video34s" --imgsz 1280 --conf 0.35 --half --save-video --video-name "16_Video34s_v3_demo.mp4" --sample-interval-sec 10
+python tools/run_video_inference.py --video "data/raw/custom_videos/test/16_Video34s.mp4" --weights "weights/finetuned/v3_al508/weights/best.pt" --run-label "v3_test" --output-dir "outputs/test/16_Video34s" --imgsz 1280 --conf 0.35 --half --save-video --video-name "16_Video34s_v3_demo.mp4" --sample-interval-sec 10
 ```
 
 Tùy chọn hay dùng:

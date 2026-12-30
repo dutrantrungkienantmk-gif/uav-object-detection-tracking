@@ -117,7 +117,7 @@ Tài liệu đối chiếu **2 mốc Baseline pretrained** (`yolo11m_visdrone.pt
 | `truck` | `92` | `2` | `14` | `90` | `0.1250` | `0.0217` | `0.0370` | `0.0239` |
 | `car` | `42` | `14` | `16` | `28` | `0.4667` | `0.3333` | `0.3889` | `0.5420` |
 
-### 3.3 Fine-tune `v1` (`outputs/train/v1/weights/best.pt`)
+### 3.3 Fine-tune `v1` (`weights/finetuned/v1/weights/best.pt`)
 
 | Lớp | GT | TP | FP | FN | Precision | Recall | F1 | AP@50 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -130,7 +130,7 @@ Tài liệu đối chiếu **2 mốc Baseline pretrained** (`yolo11m_visdrone.pt
 
 *Nhầm lớp (`46` ca):* `motorbike → person` (`30`), `person → motorbike` (`11`), `motorbike → bicycle` (`5`).
 
-### 3.4 Fine-tune `v2_tuned` (`outputs/train/v2_tuned/weights/best.pt`)
+### 3.4 Fine-tune `v2_tuned` (`weights/finetuned/v2_tuned/weights/best.pt`)
 
 | Lớp | GT | TP | FP | FN | Precision | Recall | F1 | AP@50 | So với `v1` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -143,7 +143,7 @@ Tài liệu đối chiếu **2 mốc Baseline pretrained** (`yolo11m_visdrone.pt
 
 *Nhầm lớp (`61` ca):* `motorbike → person` (`52`), `motorbike → bicycle` (`7`), `person → motorbike` (`2`).
 
-### 3.5 Fine-tune `v3_al508` (`outputs/train/v3_al508/weights/best.pt`)
+### 3.5 Fine-tune `v3_al508` (`weights/finetuned/v3_al508/weights/best.pt`)
 
 | Lớp | GT | TP | FP | FN | Precision | Recall | F1 | AP@50 | So với `v2_tuned` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -176,10 +176,10 @@ Tài liệu đối chiếu **2 mốc Baseline pretrained** (`yolo11m_visdrone.pt
 ```powershell
 python tools/eval_custom_detector.py --weights weights/pretrained/yolo11m_visdrone.pt --class-map visdrone --source data/processed/visdrone_custom/train_splits/bootstrap_v1_val.txt --imgsz 1280 --half --output-dir outputs/eval/baseline_visdrone
 python tools/eval_custom_detector.py --weights weights/pretrained/yolo11s_coco.pt --class-map coco --source data/processed/visdrone_custom/train_splits/bootstrap_v1_val.txt --imgsz 1280 --half --output-dir outputs/eval/baseline_coco
-python tools/eval_custom_detector.py --weights outputs/train/v1/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v1_val.txt --imgsz 1280 --half --output-dir outputs/eval/v1_val60
-python tools/eval_custom_detector.py --weights outputs/train/v2_tuned/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v1_val.txt --imgsz 1280 --half --output-dir outputs/eval/v2_val60
-python tools/eval_custom_detector.py --weights outputs/train/v2_tuned/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v3_val_test.txt --imgsz 1280 --half --output-dir outputs/eval/v2_pier15
-python tools/eval_custom_detector.py --weights outputs/train/v3_al508/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v1_val.txt --imgsz 1280 --half --output-dir outputs/eval/v3_val60
-python tools/eval_custom_detector.py --weights outputs/train/v3_al508/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v3_val_test.txt --imgsz 1280 --half --output-dir outputs/eval/v3_pier15
-python tools/eval_custom_detector.py --weights outputs/train/v3_al508/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v3_val.txt --imgsz 1280 --conf 0.35 --half --save-vis --output-dir outputs/eval/v3_gt_vs_pred_val75
+python tools/eval_custom_detector.py --weights weights/finetuned/v1/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v1_val.txt --imgsz 1280 --half --output-dir outputs/eval/v1_val60
+python tools/eval_custom_detector.py --weights weights/finetuned/v2_tuned/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v1_val.txt --imgsz 1280 --half --output-dir outputs/eval/v2_val60
+python tools/eval_custom_detector.py --weights weights/finetuned/v2_tuned/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v3_val_test.txt --imgsz 1280 --half --output-dir outputs/eval/v2_pier15
+python tools/eval_custom_detector.py --weights weights/finetuned/v3_al508/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v1_val.txt --imgsz 1280 --half --output-dir outputs/eval/v3_val60
+python tools/eval_custom_detector.py --weights weights/finetuned/v3_al508/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v3_val_test.txt --imgsz 1280 --half --output-dir outputs/eval/v3_pier15
+python tools/eval_custom_detector.py --weights weights/finetuned/v3_al508/weights/best.pt --class-map custom --source data/processed/visdrone_custom/train_splits/bootstrap_v3_val.txt --imgsz 1280 --conf 0.35 --half --save-vis --output-dir outputs/eval/v3_gt_vs_pred_val75
 ```
